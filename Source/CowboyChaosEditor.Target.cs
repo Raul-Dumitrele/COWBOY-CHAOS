@@ -1,0 +1,15 @@
+// CowboyChaos - target pentru Unreal Editor.
+
+using UnrealBuildTool;
+using System.Collections.Generic;
+
+public class CowboyChaosEditorTarget : TargetRules
+{
+	public CowboyChaosEditorTarget(TargetInfo Target) : base(Target)
+	{
+		Type = TargetType.Editor;
+		DefaultBuildSettings = BuildSettingsVersion.V6;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
+		ExtraModuleNames.Add("CowboyChaos");
+	}
+}
