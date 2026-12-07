@@ -5,16 +5,36 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Components/Button.h"
+#include "Components/SizeBox.h"
 #include "CowboyWidget.generated.h"
 
 class UBorder;
-class UButton;
 class UCanvasPanel;
 class UCanvasPanelSlot;
 class UProgressBar;
-class USizeBox;
 class UTextBlock;
+class UVerticalBox;
 class UWidget;
+
+/**
+ * Buton cu un callback C++ simplu (OnPressed), ca sa putem lega direct o functie
+ * sau o lambda cu parametri (ex: ce item sa foloseasca), fara UFUNCTION pentru fiecare buton.
+ */
+UCLASS()
+class COWBOYCHAOS_API UCowboyButton : public UButton
+{
+	GENERATED_BODY()
+
+public:
+	UCowboyButton();
+
+	FSimpleDelegate OnPressed;
+
+private:
+	UFUNCTION()
+	void HandleClicked();
+};
 
 /**
  * Widget al carui arbore este creat din cod.
@@ -38,8 +58,17 @@ protected:
 	UTextBlock* MakeText(const FText& Text, int32 FontSize, const FLinearColor& Color = FLinearColor::White, bool bBold = false);
 	UProgressBar* MakeBar(const FLinearColor& FillColor);
 	UBorder* MakePanel(const FLinearColor& Background, const FMargin& InPadding = FMargin(16.f));
-	UButton* MakeButton(const FText& Label, int32 FontSize = 22);
+	UCowboyButton* MakeButton(const FText& Label, int32 FontSize = 22);
 	USizeBox* WrapInSize(UWidget* Content, float Width, float Height);
+
+	/**
+	 * Cadru standard de meniu: panou maro in centrul ecranului, cu titlu.
+	 * Returneaza lista verticala in care se adauga continutul.
+	 */
+	UVerticalBox* MakeMenuFrame(const FText& Title, float Width = 620.f);
+
+	/** Adauga un element intr-o lista verticala, cu spatiu in jur. */
+	void AddToList(UVerticalBox* List, UWidget* Widget, float VerticalPadding = 4.f);
 
 	/**
 	 * Pune un element pe panza principala.

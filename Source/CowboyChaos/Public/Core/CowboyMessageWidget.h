@@ -18,6 +18,9 @@ public:
 	/** Adauga un mesaj; dispare dupa Duration secunde. Se pastreaza maxim MaxLines mesaje. */
 	void PushMessage(const FText& Message, float Duration, const FLinearColor& Color);
 
+	/** Linie permanenta in lista de taste (stanga-jos). */
+	void AddHint(const FText& Hint);
+
 protected:
 	virtual void BuildWidgetTree() override;
 
@@ -26,4 +29,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UVerticalBox> Lines;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UVerticalBox> Hints;
 };

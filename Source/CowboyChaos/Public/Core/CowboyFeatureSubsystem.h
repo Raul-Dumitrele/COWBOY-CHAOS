@@ -63,6 +63,21 @@ public:
 	/** Afiseaza un mesaj scurt in partea de jos a ecranului. */
 	void ShowMessage(const FText& Message, float Duration = 2.5f, FLinearColor Color = FLinearColor::White);
 
+	/** Adauga o linie in lista de taste din stanga-jos (ex: "I - Inventar"). */
+	void AddKeyHint(const FText& Hint);
+
+	/** Toate tastele anuntate de sisteme (ex: pentru lista de controale din meniul de pauza). */
+	const TArray<FText>& GetKeyHints() const { return KeyHints; }
+
+	// ---------- Viata jucatorului (variabila Health din Blueprint) ----------
+
+	/** Viata maxima: valoarea initiala a lui Health, crescuta de eventuale bonusuri. */
+	float GetPlayerMaxHealth() const { return PlayerMaxHealth; }
+	void SetPlayerMaxHealth(float NewMax) { PlayerMaxHealth = FMath::Max(1.f, NewMax); }
+
+	/** Vindeca jucatorul fara sa treaca de maxim. Returneaza cat s-a vindecat efectiv. */
+	float HealPlayer(float Amount);
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
@@ -83,6 +98,11 @@ private:
 	TWeakObjectPtr<UUserWidget> MenuWidget;
 	TWeakObjectPtr<UObject> MenuOwner;
 	bool bMenuPausedGame = false;
+	float PlayerMaxHealth = 100.f;
+	TArray<FText> PendingHints;
+	TArray<FText> KeyHints;
+
+	UCowboyMessageWidget* GetMessageWidget();
 
 	FDelegateHandle PostLoginHandle;
 	FTimerHandle SelfTestTimer;

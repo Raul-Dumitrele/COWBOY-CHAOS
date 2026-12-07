@@ -3,6 +3,7 @@
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyFeature.h"
 #include "Core/CowboyMessageWidget.h"
+#include "Core/CowboyPlayerBridge.h"
 #include "CowboyChaos.h"
 #include "Blueprint/UserWidget.h"
 #include "Engine/World.h"
@@ -109,6 +110,11 @@ void UCowboyFeatureSubsystem::HandleNewPawn(APawn* Pawn)
 	{
 		return; // pawn-ul a fost distrus (moarte) - nu avem ce initializa
 	}
+	float StartHealth = 0.f;
+	if (FCowboyPlayerBridge::GetHealth(Pawn, StartHealth) && StartHealth > 0.f)
+	{
+		PlayerMaxHealth = StartHealth; // viata de start din Blueprint = viata maxima
+	}
 	for (UCowboyFeature* Feature : Features)
 	{
 		Feature->OnPlayerPawnReady(Pawn, Controller);
@@ -167,21 +173,59 @@ void UCowboyFeatureSubsystem::CloseMenu(UObject* Owner)
 	bMenuPausedGame = false;
 }
 
-void UCowboyFeatureSubsystem::ShowMessage(const FText& Message, float Duration, FLinearColor Color)
+UCowboyMessageWidget* UCowboyFeatureSubsystem::GetMessageWidget()
 {
 	UWorld* World = GetWorld();
 	APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;
-	if (!Controller)
-	{
-		return;
-	}
-	if (!MessageWidget)
+	if (!MessageWidget && Controller)
 	{
 		MessageWidget = CreateWidget<UCowboyMessageWidget>(Controller, UCowboyMessageWidget::StaticClass());
 		MessageWidget->AddToViewport(40);
+		for (const FText& Hint : PendingHints)
+		{
+			MessageWidget->AddHint(Hint);
+		}
+		PendingHints.Reset();
 	}
-	MessageWidget->PushMessage(Message, Duration, Color);
+	return MessageWidget;
+}
+
+void UCowboyFeatureSubsystem::ShowMessage(const FText& Message, float Duration, FLinearColor Color)
+{
 	UE_LOG(LogCowboyChaos, Log, TEXT("[Mesaj] %s"), *Message.ToString());
+	if (UCowboyMessageWidget* Widget = GetMessageWidget())
+	{
+		Widget->PushMessage(Message, Duration, Color);
+	}
+}
+
+void UCowboyFeatureSubsystem::AddKeyHint(const FText& Hint)
+{
+	KeyHints.Add(Hint);
+	// Sistemele pot cere asta inainte sa existe controller-ul; pastram textul pana atunci.
+	if (UCowboyMessageWidget* Widget = GetMessageWidget())
+	{
+		Widget->AddHint(Hint);
+	}
+	else
+	{
+		PendingHints.Add(Hint);
+	}
+}
+
+float UCowboyFeatureSubsystem::HealPlayer(float Amount)
+{
+	UWorld* World = GetWorld();
+	APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;
+	APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	float Health = 0.f;
+	if (!Pawn || !FCowboyPlayerBridge::GetHealth(Pawn, Health) || Health <= 0.f)
+	{
+		return 0.f; // fara personaj sau deja mort
+	}
+	const float NewHealth = FMath::Min(PlayerMaxHealth, Health + Amount);
+	FCowboyPlayerBridge::SetHealth(Pawn, NewHealth);
+	return NewHealth - Health;
 }
 
 void UCowboyFeatureSubsystem::FinishSelfTest()

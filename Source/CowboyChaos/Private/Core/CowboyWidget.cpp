@@ -9,6 +9,8 @@
 #include "Components/ProgressBar.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Styling/CoreStyle.h"
 
 void UCowboyWidget::NativeOnInitialized()
@@ -62,9 +64,40 @@ UBorder* UCowboyWidget::MakePanel(const FLinearColor& Background, const FMargin&
 	return Panel;
 }
 
-UButton* UCowboyWidget::MakeButton(const FText& Label, int32 FontSize)
+UCowboyButton::UCowboyButton()
 {
-	UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
+	OnClicked.AddDynamic(this, &UCowboyButton::HandleClicked);
+}
+
+void UCowboyButton::HandleClicked()
+{
+	OnPressed.ExecuteIfBound();
+}
+
+UVerticalBox* UCowboyWidget::MakeMenuFrame(const FText& Title, float Width)
+{
+	UBorder* Panel = MakePanel(FLinearColor(0.10f, 0.06f, 0.03f, 0.94f), FMargin(28.f, 20.f));
+	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+	UTextBlock* Header = MakeText(Title, 34, FLinearColor(1.f, 0.78f, 0.32f), true);
+	Header->SetJustification(ETextJustify::Center);
+	AddToList(List, Header, 8.f);
+	Panel->SetContent(List);
+	PlaceOnCanvas(WrapInSize(Panel, Width, 0.f), FAnchors(0.5f, 0.5f), FVector2D(0.5f, 0.5f), FVector2D::ZeroVector);
+	return List;
+}
+
+void UCowboyWidget::AddToList(UVerticalBox* List, UWidget* Widget, float VerticalPadding)
+{
+	if (UVerticalBoxSlot* ListSlot = List ? List->AddChildToVerticalBox(Widget) : nullptr)
+	{
+		ListSlot->SetPadding(FMargin(0.f, VerticalPadding));
+		ListSlot->SetHorizontalAlignment(HAlign_Fill);
+	}
+}
+
+UCowboyButton* UCowboyWidget::MakeButton(const FText& Label, int32 FontSize)
+{
+	UCowboyButton* Button = WidgetTree->ConstructWidget<UCowboyButton>(UCowboyButton::StaticClass());
 	Button->SetBackgroundColor(FLinearColor(0.55f, 0.33f, 0.15f, 1.f)); // maro "western"
 	UTextBlock* Text = MakeText(Label, FontSize, FLinearColor::White, true);
 	Text->SetJustification(ETextJustify::Center);

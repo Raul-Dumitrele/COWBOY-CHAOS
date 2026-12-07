@@ -14,6 +14,17 @@ void UCowboyMessageWidget::BuildWidgetTree()
 
 	Lines = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("Lines"));
 	PlaceOnCanvas(Lines, FAnchors(0.5f, 1.f), FVector2D(0.5f, 1.f), FVector2D(0.f, -150.f));
+
+	Hints = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("Hints"));
+	PlaceOnCanvas(Hints, FAnchors(0.f, 1.f), FVector2D(0.f, 1.f), FVector2D(24.f, -24.f));
+}
+
+void UCowboyMessageWidget::AddHint(const FText& Hint)
+{
+	if (Hints)
+	{
+		Hints->AddChildToVerticalBox(MakeText(Hint, 15, FLinearColor(1.f, 0.93f, 0.75f, 0.9f)));
+	}
 }
 
 void UCowboyMessageWidget::PushMessage(const FText& Message, float Duration, const FLinearColor& Color)
