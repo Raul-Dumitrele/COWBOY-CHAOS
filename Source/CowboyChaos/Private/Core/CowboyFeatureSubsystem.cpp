@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyFeature.h"
 #include "Core/CowboyMessageWidget.h"
@@ -16,13 +14,11 @@
 
 bool UCowboyFeatureSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
-	// Doar lumi de joc (Play in Editor sau jocul pornit normal), nu editorul.
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
 }
 
 bool UCowboyFeatureSubsystem::IsGameplayMap(const UWorld* World)
 {
-	// In PIE numele are prefix (ex: UEDPIE_0_WildWestVillage), deci cautam subsirul.
 	return World && World->GetMapName().Contains(GameplayMapName);
 }
 
@@ -32,12 +28,11 @@ void UCowboyFeatureSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 	if (!IsGameplayMap(&InWorld))
 	{
-		return; // meniul principal si alte harti raman neatinse
+		return;
 	}
 
 	CreateFeatures();
 
-	// Jucatorul exista de obicei deja; daca nu, il prindem la login.
 	if (APlayerController* Controller = InWorld.GetFirstPlayerController())
 	{
 		BindToController(Controller);
@@ -54,7 +49,7 @@ void UCowboyFeatureSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 void UCowboyFeatureSubsystem::CreateFeatures()
 {
 	TArray<UClass*> Classes;
-	GetDerivedClasses(UCowboyFeature::StaticClass(), Classes, /*bRecursive*/ true);
+	GetDerivedClasses(UCowboyFeature::StaticClass(), Classes,   true);
 
 	Classes.RemoveAll([](const UClass* Class)
 	{
@@ -63,7 +58,6 @@ void UCowboyFeatureSubsystem::CreateFeatures()
 			|| Class->GetName().StartsWith(TEXT("REINST_"));
 	});
 
-	// Ordine stabila: intai dupa GetStartOrder, apoi alfabetic.
 	Classes.Sort([](const UClass& A, const UClass& B)
 	{
 		const int32 OrderA = A.GetDefaultObject<UCowboyFeature>()->GetStartOrder();
@@ -98,7 +92,7 @@ void UCowboyFeatureSubsystem::BindToController(APlayerController* Controller)
 	}
 }
 
-void UCowboyFeatureSubsystem::HandlePostLogin(AGameModeBase* /*GameMode*/, APlayerController* NewPlayer)
+void UCowboyFeatureSubsystem::HandlePostLogin(AGameModeBase*  , APlayerController* NewPlayer)
 {
 	BindToController(NewPlayer);
 }
@@ -108,12 +102,12 @@ void UCowboyFeatureSubsystem::HandleNewPawn(APawn* Pawn)
 	APlayerController* Controller = BoundController.Get();
 	if (!Pawn || !Controller)
 	{
-		return; // pawn-ul a fost distrus (moarte) - nu avem ce initializa
+		return;
 	}
 	float StartHealth = 0.f;
 	if (FCowboyPlayerBridge::GetHealth(Pawn, StartHealth) && StartHealth > 0.f)
 	{
-		PlayerMaxHealth = StartHealth; // viata de start din Blueprint = viata maxima
+		PlayerMaxHealth = StartHealth;
 	}
 	for (UCowboyFeature* Feature : Features)
 	{
@@ -202,7 +196,6 @@ void UCowboyFeatureSubsystem::ShowMessage(const FText& Message, float Duration, 
 void UCowboyFeatureSubsystem::AddKeyHint(const FText& Hint)
 {
 	KeyHints.Add(Hint);
-	// Sistemele pot cere asta inainte sa existe controller-ul; pastram textul pana atunci.
 	if (UCowboyMessageWidget* Widget = GetMessageWidget())
 	{
 		Widget->AddHint(Hint);
@@ -221,7 +214,7 @@ float UCowboyFeatureSubsystem::HealPlayer(float Amount)
 	float Health = 0.f;
 	if (!Pawn || !FCowboyPlayerBridge::GetHealth(Pawn, Health) || Health <= 0.f)
 	{
-		return 0.f; // fara personaj sau deja mort
+		return 0.f;
 	}
 	const float NewHealth = FMath::Min(PlayerMaxHealth, Health + Amount);
 	FCowboyPlayerBridge::SetHealth(Pawn, NewHealth);
@@ -230,7 +223,6 @@ float UCowboyFeatureSubsystem::HealPlayer(float Amount)
 
 void UCowboyFeatureSubsystem::FinishSelfTest()
 {
-	// Mod de verificare automata: UnrealEditor.exe <proiect> WildWestVillage -game -CowboySelfTest
 	TArray<FString> Lines;
 	for (const UCowboyFeature* Feature : Features)
 	{

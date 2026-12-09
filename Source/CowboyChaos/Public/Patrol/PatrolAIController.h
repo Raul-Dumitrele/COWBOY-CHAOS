@@ -1,6 +1,3 @@
-// CowboyChaos - AI care patruleaza (Dimi)
-// "Creierul" gardianului: vede cu AI Perception (vaz) si trece prin 3 stari: Patrulare -> Urmarire -> Intoarcere.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -30,11 +27,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Cowboy|Patrula")
 	EPatrolState GetPatrolState() const { return State; }
 
-	/** Cat de des decide (secunde). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Patrula")
 	float ThinkInterval = 0.25f;
 
-	/** Cat sta la fiecare punct al traseului. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Patrula")
 	float WaitAtPoint = 1.f;
 

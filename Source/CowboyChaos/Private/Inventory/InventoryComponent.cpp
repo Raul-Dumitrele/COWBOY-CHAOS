@@ -1,5 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-
 #include "Inventory/InventoryComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
@@ -18,7 +16,6 @@ int32 UInventoryComponent::AddItem(FName ItemId, int32 Count)
 	}
 
 	int32 Remaining = Count;
-	// 1) Completam sloturile existente cu acelasi item.
 	for (FCowboyItemStack& Slot : Slots)
 	{
 		if (Slot.Id == ItemId && Slot.Count < Def->MaxStack)
@@ -32,7 +29,6 @@ int32 UInventoryComponent::AddItem(FName ItemId, int32 Count)
 			}
 		}
 	}
-	// 2) Deschidem sloturi noi cat timp mai e loc.
 	while (Remaining > 0 && Slots.Num() < MaxSlots)
 	{
 		const int32 Moved = FMath::Min(Remaining, Def->MaxStack);
@@ -55,7 +51,6 @@ bool UInventoryComponent::RemoveItem(FName ItemId, int32 Count)
 		return false;
 	}
 	int32 Remaining = Count;
-	// Scoatem din ultimele sloturi, ca primele sa ramana pline.
 	for (int32 Index = Slots.Num() - 1; Index >= 0 && Remaining > 0; --Index)
 	{
 		FCowboyItemStack& Slot = Slots[Index];

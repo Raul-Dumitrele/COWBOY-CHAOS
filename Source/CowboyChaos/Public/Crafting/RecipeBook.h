@@ -1,6 +1,3 @@
-// CowboyChaos - Crafting (Raul)
-// Retetele de crafting: ce ingrediente dai si ce item primesti.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -28,12 +25,7 @@ struct COWBOYCHAOS_API FRecipeBook
 {
 	static const TArray<FCowboyRecipe>& GetAll();
 
-	/** Ai ingredientele? */
 	static bool CanCraft(const UInventoryComponent& Inventory, const FCowboyRecipe& Recipe);
 
-	/**
-	 * Consuma ingredientele si adauga rezultatul. Daca rezultatul nu incape,
-	 * ingredientele sunt puse inapoi si se returneaza false.
-	 */
 	static bool Craft(UInventoryComponent& Inventory, const FCowboyRecipe& Recipe);
 };

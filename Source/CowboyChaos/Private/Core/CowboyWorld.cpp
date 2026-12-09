@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyWorld.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -17,7 +15,6 @@ bool FCowboyWorld::FindGround(const UWorld* World, const FVector2D& XY, FVector&
 	{
 		return false;
 	}
-	// Doar geometrie statica: ignoram personaje, monede, proiectile.
 	FHitResult Hit;
 	const FCollisionObjectQueryParams ObjectParams(ECC_WorldStatic);
 	if (World->LineTraceSingleByObjectType(Hit, FVector(XY, 4000.f), FVector(XY, -3000.f), ObjectParams))

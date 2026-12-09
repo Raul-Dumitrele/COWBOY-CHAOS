@@ -1,5 +1,3 @@
-// CowboyChaos - Crafting (Raul)
-
 #include "Crafting/RecipeBook.h"
 #include "Inventory/InventoryComponent.h"
 
@@ -41,7 +39,6 @@ bool FRecipeBook::Craft(UInventoryComponent& Inventory, const FCowboyRecipe& Rec
 	const int32 Added = Inventory.AddItem(Recipe.Result, Recipe.ResultCount);
 	if (Added < Recipe.ResultCount)
 	{
-		// Nu a incaput tot: dam inapoi ce s-a pus si ingredientele.
 		if (Added > 0)
 		{
 			Inventory.RemoveItem(Recipe.Result, Added);

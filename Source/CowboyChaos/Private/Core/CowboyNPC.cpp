@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyNPC.h"
 #include "Core/CowboyWorld.h"
 #include "CowboyChaos.h"
@@ -16,7 +14,7 @@
 
 ACowboyNPC::ACowboyNPC()
 {
-	PrimaryActorTick.bCanEverTick = false; // logica NPC-urilor merge pe timere, nu pe Tick
+	PrimaryActorTick.bCanEverTick = false;
 
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -26,11 +24,8 @@ ACowboyNPC::ACowboyNPC()
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 540.f, 0.f);
 	GetCharacterMovement()->MaxWalkSpeed = 300.f;
 
-	// Atacul cu toporul al jucatorului (Blueprint) e un SphereTrace pe canalul Visibility.
-	// Profilul Pawn ignora Visibility, asa ca il blocam ca NPC-urile sa poata fi lovite.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 
-	// Modelul Villager are originea la talpi si priveste pe axa Y.
 	GetMesh()->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -90.f), FRotator(0.f, -90.f, 0.f));
 }
 
@@ -89,7 +84,6 @@ void ACowboyNPC::Die()
 	}
 	DetachFromControllerPendingDestroy();
 
-	// Ragdoll: corpul cade, capsula nu mai blocheaza.
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetCharacterMovement()->DisableMovement();
 	GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
@@ -129,7 +123,7 @@ UStaticMeshComponent* ACowboyNPC::HoldProp(const TCHAR* MeshPath, const FVector&
 	UStaticMeshComponent* Prop = NewObject<UStaticMeshComponent>(this);
 	Prop->SetStaticMesh(PropMesh);
 	Prop->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Prop->SetupAttachment(GetMesh(), TEXT("Weapon")); // socket-ul de arma al modelului Villager
+	Prop->SetupAttachment(GetMesh(), TEXT("Weapon"));
 	Prop->SetRelativeLocationAndRotation(Offset, Rotation);
 	Prop->SetRelativeScale3D(Scale);
 	Prop->RegisterComponent();

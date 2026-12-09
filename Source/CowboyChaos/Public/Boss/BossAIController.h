@@ -1,6 +1,3 @@
-// CowboyChaos - Boss (Raul)
-// "Creierul" boss-ului: de 4 ori pe secunda decide daca loveste, sare, arunca sau se apropie.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -13,11 +10,9 @@ class COWBOYCHAOS_API ABossAIController : public AAIController
 	GENERATED_BODY()
 
 public:
-	/** Boss-ul sta pe loc pana cand jucatorul intra in arena. */
 	void SetFightActive(bool bActive) { bFightActive = bActive; }
 	bool IsFightActive() const { return bFightActive; }
 
-	/** Cat de des decide (secunde). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Boss")
 	float ThinkInterval = 0.25f;
 

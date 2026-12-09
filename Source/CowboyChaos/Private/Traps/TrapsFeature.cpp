@@ -1,5 +1,3 @@
-// CowboyChaos - Capcane (Dimi)
-
 #include "Traps/TrapsFeature.h"
 #include "Traps/CowboyTrap.h"
 #include "Core/CowboyFeatureSubsystem.h"
@@ -28,7 +26,6 @@ TTrap* UTrapsFeature::PlaceTrap(float X, float Y)
 
 void UTrapsFeature::StartFeature()
 {
-	// "Aleea capcanelor": de la start spre campul din sud (unde sunt traseul si arena).
 	ASpikeTrap* FirstSpikes = PlaceTrap<ASpikeTrap>(6400.f, -900.f);
 	PlaceTrap<ABearTrap>(6100.f, -1250.f);
 	PlaceTrap<AFireTrap>(5750.f, -1500.f);
@@ -36,7 +33,6 @@ void UTrapsFeature::StartFeature()
 	PlaceTrap<ASpikeTrap>(5150.f, -1550.f);
 	PlaceTrap<AFireTrap>(4700.f, -2000.f);
 	PlaceTrap<ABearTrap>(4300.f, -1800.f);
-	// Langa traseul de wall jump si pe drumul spre arena.
 	PlaceTrap<AFireTrap>(2300.f, -2000.f);
 	PlaceTrap<ASpikeTrap>(1600.f, -2200.f);
 	PlaceTrap<ABearTrap>(800.f, -2000.f);

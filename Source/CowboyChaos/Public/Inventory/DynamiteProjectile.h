@@ -1,6 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-// Dinamita aruncata de jucator: sare pe jos si explodeaza dupa cateva secunde.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -28,7 +25,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Dinamita")
 	float FuseSeconds = 2.f;
 
-	/** Arunca o dinamita din pozitia jucatorului, in directia in care se uita camera. */
 	static ADynamiteProjectile* Throw(APawn* Thrower);
 
 protected:

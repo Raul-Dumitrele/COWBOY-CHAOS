@@ -1,5 +1,3 @@
-// CowboyChaos - Boss (Raul)
-
 #include "Boss/BossCharacter.h"
 #include "Boss/BossAIController.h"
 #include "Boss/BossProjectile.h"
@@ -59,7 +57,6 @@ void ABossCharacter::StartMelee(AActor* Target)
 	PlayAttackAnimation(Phase >= 3 ? 1.3f : 1.f);
 	SetBusy(Phase >= 3 ? 0.7f : 1.f);
 
-	// Damage-ul vine la mijlocul animatiei, doar daca tinta mai e in raza (poti sa te feresti).
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateUObject(this, &ABossCharacter::FinishMelee,
 		TWeakObjectPtr<AActor>(Target)), Phase >= 3 ? 0.35f : 0.45f, false);
@@ -134,7 +131,6 @@ void ABossCharacter::ReleaseThrow(TWeakObjectPtr<AActor> Target)
 	}
 	const FVector Start = GetActorLocation() + GetActorForwardVector() * 90.f + FVector(0.f, 0.f, 120.f);
 	ABossProjectile::Launch(this, Start, Victim->GetActorLocation(), ThrowDamage, ThrowRadius);
-	// In faza 3 arunca inca doua sticle, putin in stanga si in dreapta.
 	if (Phase >= 3)
 	{
 		const FVector Side = GetActorRightVector() * 300.f;

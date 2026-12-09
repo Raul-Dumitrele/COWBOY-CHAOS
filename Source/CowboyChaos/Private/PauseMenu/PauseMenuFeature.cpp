@@ -1,5 +1,3 @@
-// CowboyChaos - Meniu de pauza (Dimi)
-
 #include "PauseMenu/PauseMenuFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyInput.h"
@@ -15,8 +13,6 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "TimerManager.h"
-
-// ======================= Meniu =======================
 
 void UPauseMenuWidget::BuildWidgetTree()
 {
@@ -57,7 +53,6 @@ void UPauseMenuWidget::RefreshControls()
 	{
 		return;
 	}
-	// Tastele de baza ale personajului + tot ce au anuntat sistemele echipei (AddKeyHint).
 	FString Lines = TEXT("WASD - Miscare     Mouse - Camera     Space - Saritura     Click stanga - Atac");
 	for (const FText& Hint : Feature->GetFeatureSubsystem()->GetKeyHints())
 	{
@@ -65,8 +60,6 @@ void UPauseMenuWidget::RefreshControls()
 	}
 	ControlsText->SetText(FText::FromString(Lines));
 }
-
-// ======================= Sistem =======================
 
 void UPauseMenuFeature::StartFeature()
 {
@@ -82,7 +75,7 @@ void UPauseMenuFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Contro
 	if (!InputContext)
 	{
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_Pause"));
-		PauseAction = FCowboyInput::MakeAction(this, TEXT("IA_Pause"), EInputActionValueType::Boolean, /*bTriggerWhenPaused*/ true);
+		PauseAction = FCowboyInput::MakeAction(this, TEXT("IA_Pause"), EInputActionValueType::Boolean,   true);
 		FCowboyInput::MapKey(InputContext, PauseAction, EKeys::P);
 		FCowboyInput::MapKey(InputContext, PauseAction, EKeys::Escape);
 	}
@@ -113,7 +106,7 @@ void UPauseMenuFeature::TogglePause()
 	}
 	if (Subsystem->IsMenuOpen() || !GetPlayerController())
 	{
-		return; // alt meniu e deschis; se inchide cu tasta lui
+		return;
 	}
 	if (!Menu)
 	{
@@ -121,7 +114,7 @@ void UPauseMenuFeature::TogglePause()
 		Menu->Init(this);
 	}
 	Menu->RefreshControls();
-	Subsystem->OpenMenu(this, Menu, /*bPauseGame*/ true);
+	Subsystem->OpenMenu(this, Menu,   true);
 }
 
 void UPauseMenuFeature::Resume()
@@ -149,7 +142,6 @@ void UPauseMenuFeature::QuitGame()
 
 void UPauseMenuFeature::RunSelfTest()
 {
-	// Deschide si inchide meniul din cod si verifica starea de pauza (totul in acelasi cadru).
 	TogglePause();
 	const bool bOpened = IsPauseMenuOpen() && UGameplayStatics::IsGamePaused(this);
 	TogglePause();

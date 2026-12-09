@@ -1,6 +1,3 @@
-// CowboyChaos - Magazin (Bobo)
-// Un negustor pe strada principala. Langa el, E deschide magazinul: arc, sageti, stamina, vindecare.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -15,7 +12,6 @@ class UShopFeature;
 class UTextBlock;
 class UVerticalBox;
 
-/** Ce se poate cumpara. */
 UENUM(BlueprintType)
 enum class EShopOffer : uint8
 {
@@ -25,7 +21,6 @@ enum class EShopOffer : uint8
 	Healing
 };
 
-/** Negustorul: NPC care nu poate fi ranit, cu taraba lui. */
 UCLASS()
 class COWBOYCHAOS_API AShopKeeper : public ACowboyNPC
 {
@@ -34,7 +29,6 @@ class COWBOYCHAOS_API AShopKeeper : public ACowboyNPC
 public:
 	AShopKeeper();
 
-	/** Cat de aproape trebuie sa fii ca sa poti cumpara. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Magazin")
 	float InteractRadius = 320.f;
 
@@ -42,7 +36,6 @@ protected:
 	virtual void BeginPlay() override;
 };
 
-/** Meniul magazinului. */
 UCLASS()
 class COWBOYCHAOS_API UShopMenuWidget : public UCowboyWidget
 {
@@ -74,17 +67,15 @@ class COWBOYCHAOS_API UShopFeature : public UCowboyFeature
 	GENERATED_BODY()
 
 public:
-	virtual int32 GetStartOrder() const override { return 50; } // dupa portofel, stamina si arc
+	virtual int32 GetStartOrder() const override { return 50; }
 	virtual void StartFeature() override;
 	virtual void OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller) override;
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
-	/** Pretul (in monede) si textele unei oferte. */
 	static int32 GetPrice(EShopOffer Offer);
 	static FText GetOfferName(EShopOffer Offer);
 	static FText GetOfferDescription(EShopOffer Offer);
 
-	/** Motivul pentru care oferta nu se poate cumpara acum (gol = se poate). */
 	FText GetBlockReason(EShopOffer Offer) const;
 
 	bool Buy(EShopOffer Offer);

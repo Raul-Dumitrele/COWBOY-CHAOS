@@ -1,6 +1,3 @@
-// CowboyChaos - Capcane (Dimi)
-// Pune capcanele pe drumul dintre start si campul din sud.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -25,6 +22,5 @@ private:
 
 	TArray<TWeakObjectPtr<ACowboyTrap>> Traps;
 
-	/** Doar in auto-test: un NPC pus pe tepi, ca sa verificam ca primeste damage. */
 	TWeakObjectPtr<ACowboyNPC> TestDummy;
 };

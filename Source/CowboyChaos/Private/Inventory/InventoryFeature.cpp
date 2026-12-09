@@ -1,5 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-
 #include "Inventory/InventoryFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyInput.h"
@@ -17,7 +15,6 @@
 
 namespace
 {
-	/** Itemele puse pe harta la inceput: pozitie (X, Y) pe sol, item, cantitate. */
 	struct FPickupSpot
 	{
 		float X;
@@ -27,24 +24,20 @@ namespace
 	};
 
 	const FPickupSpot WorldPickupSpots[] = {
-		// Langa start
 		{ 6200.f, -600.f, CowboyItems::Wood, 2 },
 		{ 7500.f, -1000.f, CowboyItems::Herbs, 3 },
 		{ 8000.f, 800.f, CowboyItems::Leather, 2 },
 		{ 8500.f, -2000.f, CowboyItems::Glass, 1 },
-		// Strada principala
 		{ 5500.f, 600.f, CowboyItems::Gunpowder, 1 },
 		{ 4500.f, 700.f, CowboyItems::Glass, 1 },
 		{ 3500.f, 900.f, CowboyItems::Iron, 2 },
 		{ 2500.f, 600.f, CowboyItems::Leather, 1 },
 		{ 1500.f, 800.f, CowboyItems::Herbs, 2 },
 		{ 500.f, 700.f, CowboyItems::Wood, 2 },
-		// Campul din sud (spre arena boss-ului)
 		{ 5000.f, -2200.f, CowboyItems::Gunpowder, 2 },
 		{ 3000.f, -1800.f, CowboyItems::Iron, 2 },
 		{ 1000.f, -1800.f, CowboyItems::Glass, 1 },
 		{ -500.f, -1600.f, CowboyItems::Herbs, 2 },
-		// Marginile satului
 		{ -1800.f, 1200.f, CowboyItems::Wood, 2 },
 		{ 2000.f, 3000.f, CowboyItems::Leather, 1 },
 		{ 4500.f, 3000.f, CowboyItems::Iron, 1 },
@@ -76,7 +69,6 @@ void UInventoryFeature::SpawnWorldPickups()
 
 void UInventoryFeature::BindEnemyDrops()
 {
-	// Inamicii existenti (BP_EnemyAI) lasa materiale cand mor.
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		if (It->GetClass()->GetName() == CowboyAssets::EnemyClassName)
@@ -102,7 +94,6 @@ void UInventoryFeature::HandleEnemyDestroyed(AActor* DestroyedActor)
 
 void UInventoryFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 {
-	// Inventarul sta pe controller, deci supravietuieste schimbarii de personaj.
 	if (!Inventory)
 	{
 		Inventory = NewObject<UInventoryComponent>(Controller, TEXT("CowboyInventory"));
@@ -112,7 +103,7 @@ void UInventoryFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Contro
 	if (!InputContext)
 	{
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_Inventory"));
-		ToggleAction = FCowboyInput::MakeAction(this, TEXT("IA_Inventory"), EInputActionValueType::Boolean, /*bTriggerWhenPaused*/ true);
+		ToggleAction = FCowboyInput::MakeAction(this, TEXT("IA_Inventory"), EInputActionValueType::Boolean,   true);
 		QuickHealAction = FCowboyInput::MakeAction(this, TEXT("IA_QuickHeal"));
 		DynamiteAction = FCowboyInput::MakeAction(this, TEXT("IA_Dynamite"));
 		FCowboyInput::MapKey(InputContext, ToggleAction, EKeys::I);
@@ -185,7 +176,7 @@ bool UInventoryFeature::UseItem(FName ItemId)
 	case ECowboyItemKind::Throwable:
 		if (Subsystem->IsMenuOpenBy(this))
 		{
-			Subsystem->CloseMenu(this); // aruncam doar cu jocul pornit
+			Subsystem->CloseMenu(this);
 		}
 		if (!ADynamiteProjectile::Throw(Pawn))
 		{
@@ -194,7 +185,7 @@ bool UInventoryFeature::UseItem(FName ItemId)
 		Subsystem->ShowMessage(FText::FromString(TEXT("Dinamita aruncata!")), 1.5f, FLinearColor(1.f, 0.5f, 0.2f));
 		break;
 	default:
-		return false; // materialele nu se folosesc direct
+		return false;
 	}
 
 	Inventory->RemoveItem(ItemId, 1);
@@ -207,7 +198,6 @@ void UInventoryFeature::QuickHeal()
 	{
 		return;
 	}
-	// Folosim intai itemul mai slab, ca tonicul sa ramana pentru situatii grele.
 	for (const FName ItemId : { CowboyItems::Bandage, CowboyItems::Tonic })
 	{
 		if (Inventory->GetCount(ItemId) > 0)
@@ -239,14 +229,13 @@ void UInventoryFeature::AppendSelfTestReport(TArray<FString>& OutLines) const
 		FItemRegistry::GetAll().Num(), WorldPickups, EnemyDrops));
 	OutLines.Add(FString::Printf(TEXT("Inventar pe controller: %s"), Inventory ? TEXT("da") : TEXT("NU")));
 
-	// Test functional pe un inventar temporar (nu atinge jocul).
 	UInventoryComponent* Test = NewObject<UInventoryComponent>(GetTransientPackage());
 	Test->MaxSlots = 2;
-	const int32 AddedWood = Test->AddItem(CowboyItems::Wood, 25);        // 20 + 5 -> 2 sloturi
-	const int32 AddedIron = Test->AddItem(CowboyItems::Iron, 1);         // nu mai e loc
-	const bool bRemoved = Test->RemoveItem(CowboyItems::Wood, 6);         // ramane 19, un slot
-	const int32 AddedIronAfter = Test->AddItem(CowboyItems::Iron, 1);    // acum incape
-	const bool bTooMany = Test->RemoveItem(CowboyItems::Iron, 5);         // refuzat
+	const int32 AddedWood = Test->AddItem(CowboyItems::Wood, 25);
+	const int32 AddedIron = Test->AddItem(CowboyItems::Iron, 1);
+	const bool bRemoved = Test->RemoveItem(CowboyItems::Wood, 6);
+	const int32 AddedIronAfter = Test->AddItem(CowboyItems::Iron, 1);
+	const bool bTooMany = Test->RemoveItem(CowboyItems::Iron, 5);
 	const bool bPass = AddedWood == 25 && AddedIron == 0 && bRemoved && Test->GetCount(CowboyItems::Wood) == 19
 		&& AddedIronAfter == 1 && !bTooMany && Test->Slots.Num() == 2;
 	OutLines.Add(FString::Printf(TEXT("Test stacking/sloturi: %s (lemn=%d, fier=%d, sloturi=%d)"),

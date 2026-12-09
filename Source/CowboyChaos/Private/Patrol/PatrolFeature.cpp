@@ -1,5 +1,3 @@
-// CowboyChaos - AI care patruleaza (Dimi)
-
 #include "Patrol/PatrolFeature.h"
 #include "Patrol/PatrolAIController.h"
 #include "Patrol/PatrolGuard.h"
@@ -13,7 +11,6 @@ APatrolGuard* UPatrolFeature::SpawnGuard(const TArray<FVector2D>& Route)
 	UWorld* World = GetWorld();
 	UNavigationSystemV1* NavSystem = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
 
-	// Fiecare punct: pe sol, apoi "lipit" de NavMesh ca AI-ul sa poata ajunge la el.
 	TArray<FVector> Points;
 	for (const FVector2D& XY : Route)
 	{
@@ -50,11 +47,8 @@ APatrolGuard* UPatrolFeature::SpawnGuard(const TArray<FVector2D>& Route)
 
 void UPatrolFeature::StartFeature()
 {
-	// Traseul 1: in jurul traseului de wall jump (sud).
 	SpawnGuard({ { 2500.f, -1600.f }, { 3600.f, -1600.f }, { 3600.f, -2900.f }, { 2500.f, -2900.f } });
-	// Traseul 2: campul din sud-est, langa drumul de la start.
 	SpawnGuard({ { 7500.f, -1500.f }, { 8500.f, -1500.f }, { 8500.f, -2500.f }, { 7500.f, -2500.f } });
-	// Traseul 3: in spatele caselor din nord.
 	SpawnGuard({ { 1000.f, 3300.f }, { 3000.f, 3300.f }, { 3000.f, 4200.f }, { 1000.f, 4200.f } });
 
 	GetFeatureSubsystem()->AddKeyHint(FText::FromString(TEXT("Gardieni cu sabie patruleaza - ocoleste-i sau infrunta-i!")));

@@ -1,5 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-
 #include "Inventory/ItemPickup.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyWorld.h"
@@ -76,7 +74,6 @@ void AItemPickup::ApplyItemLook()
 	}
 	Mesh->SetStaticMesh(ItemMesh);
 
-	// Scalam mesh-ul ca sa aiba marimea dorita si il centram pe trigger.
 	const FBoxSphereBounds Bounds = ItemMesh->GetBounds();
 	const float Largest = FMath::Max(1.f, Bounds.BoxExtent.GetMax() * 2.f);
 	const float Scale = Def->WorldSize / Largest;

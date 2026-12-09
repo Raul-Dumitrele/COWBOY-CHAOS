@@ -1,5 +1,3 @@
-// CowboyChaos - Magazin (Bobo)
-
 #include "Shop/ShopFeature.h"
 #include "Economy/WalletFeature.h"
 #include "Stamina/StaminaFeature.h"
@@ -24,16 +22,13 @@
 
 namespace
 {
-	/** Taraba negustorului, pe strada principala, aproape de locul de start. */
 	const FVector2D ShopLocation(6500.f, 700.f);
-	constexpr float ShopYaw = -90.f; // negustorul se uita spre start
+	constexpr float ShopYaw = -90.f;
 	const EShopOffer AllOffers[] = { EShopOffer::Bow, EShopOffer::Arrows, EShopOffer::StaminaUpgrade, EShopOffer::Healing };
 	constexpr float HealAmount = 50.f;
 	constexpr float StaminaUpgradeAmount = 50.f;
 	constexpr int32 ArrowsPerPack = 10;
 }
-
-// ======================= Negustor =======================
 
 AShopKeeper::AShopKeeper()
 {
@@ -44,7 +39,6 @@ AShopKeeper::AShopKeeper()
 void AShopKeeper::BeginPlay()
 {
 	Super::BeginPlay();
-	// Taraba: o masa in fata lui, casa de marcat pe masa, un butoi si cateva lazi.
 	UWorld* World = GetWorld();
 	const FVector Forward = GetActorForwardVector();
 	const FVector Right = GetActorRightVector();
@@ -57,8 +51,6 @@ void AShopKeeper::BeginPlay()
 	FCowboyWorld::SpawnProp(World, CowboyAssets::Crate2, Base + FVector2D(-Forward * 60.f - Right * 150.f), Yaw - 15.f);
 	FCowboyWorld::SpawnProp(World, CowboyAssets::Lantern, Base + FVector2D(Forward * 110.f - Right * 50.f), Yaw, FVector::OneVector, 80.f);
 }
-
-// ======================= Meniu =======================
 
 void UShopMenuWidget::BuildWidgetTree()
 {
@@ -108,7 +100,7 @@ void UShopMenuWidget::AddOfferRow(EShopOffer Offer)
 	UVerticalBox* Texts = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	Texts->AddChildToVerticalBox(MakeText(UShopFeature::GetOfferName(Offer), 20, FLinearColor::White, true));
 	UTextBlock* Description = MakeText(UShopFeature::GetOfferDescription(Offer), 14, FLinearColor(0.85f, 0.8f, 0.7f));
-	Description->SetAutoWrapText(true); // descrierile lungi trec pe randul urmator, nu peste pret
+	Description->SetAutoWrapText(true);
 	Texts->AddChildToVerticalBox(Description);
 	if (!Blocked.IsEmpty())
 	{
@@ -142,8 +134,6 @@ void UShopMenuWidget::AddOfferRow(EShopOffer Offer)
 	Card->SetContent(Row);
 	AddToList(Rows, Card, 4.f);
 }
-
-// ======================= Oferte =======================
 
 int32 UShopFeature::GetPrice(EShopOffer Offer)
 {
@@ -258,8 +248,6 @@ bool UShopFeature::Buy(EShopOffer Offer)
 	return true;
 }
 
-// ======================= Sistem =======================
-
 void UShopFeature::StartFeature()
 {
 	FVector Ground;
@@ -282,7 +270,7 @@ void UShopFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 	if (!InputContext)
 	{
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_Shop"));
-		InteractAction = FCowboyInput::MakeAction(this, TEXT("IA_Shop"), EInputActionValueType::Boolean, /*bTriggerWhenPaused*/ true);
+		InteractAction = FCowboyInput::MakeAction(this, TEXT("IA_Shop"), EInputActionValueType::Boolean,   true);
 		FCowboyInput::MapKey(InputContext, InteractAction, EKeys::E);
 	}
 	FCowboyInput::AddContext(Controller, InputContext);
@@ -324,7 +312,7 @@ void UShopFeature::ToggleMenu()
 	}
 	if (Subsystem->IsMenuOpen() || !IsPlayerNearKeeper())
 	{
-		return; // E face ceva doar langa negustor
+		return;
 	}
 	if (!Menu)
 	{
@@ -346,7 +334,6 @@ void UShopFeature::RunSelfTest()
 		SelfTestResult = TEXT("ESUAT (lipseste portofel/stamina/arc/negustor)");
 		return;
 	}
-	// Bani de test, apoi cumparam: stamina, arcul (daca nu e deja luat) si sageti.
 	Wallet->AddCoins(20);
 	const int32 CoinsBefore = Wallet->GetCoins();
 	const float StaminaBefore = Stamina->GetMaxStamina();

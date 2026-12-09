@@ -1,5 +1,3 @@
-// CowboyChaos - Iteme (Raul)
-
 #include "Items/CowboyItemTypes.h"
 #include "Core/CowboyWorld.h"
 
@@ -28,7 +26,6 @@ namespace
 		const ECowboyItemKind Material = ECowboyItemKind::Material;
 		TArray<FCowboyItemDef> Items;
 
-		// ---- Materiale ----
 		Items.Add(MakeItem(Wood, TEXT("Lemn"), TEXT("Scanduri vechi. Material de crafting."), Material, 0.f,
 			FLinearColor(0.55f, 0.34f, 0.16f), CowboyAssets::Crate2, 45.f));
 		Items.Add(MakeItem(Iron, TEXT("Fier"), TEXT("Bucati de metal ruginit. Material de crafting."), Material, 0.f,
@@ -42,7 +39,6 @@ namespace
 		Items.Add(MakeItem(Glass, TEXT("Sticla goala"), TEXT("O sticla goala de whiskey."), Material, 0.f,
 			FLinearColor(0.6f, 0.85f, 1.f), CowboyAssets::Bottle, 40.f));
 
-		// ---- Iteme noi, craftate ----
 		Items.Add(MakeItem(Bandage, TEXT("Bandaj"), TEXT("Reda 30 viata."), ECowboyItemKind::Consumable, 30.f,
 			FLinearColor(0.95f, 0.95f, 0.9f), CowboyAssets::Cube, 25.f, true, 10));
 		Items.Add(MakeItem(Tonic, TEXT("Tonic de viata"), TEXT("Reda 75 viata."), ECowboyItemKind::Consumable, 75.f,

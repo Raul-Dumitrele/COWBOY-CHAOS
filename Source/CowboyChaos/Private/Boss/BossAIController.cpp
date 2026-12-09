@@ -1,5 +1,3 @@
-// CowboyChaos - Boss (Raul)
-
 #include "Boss/BossAIController.h"
 #include "Boss/BossCharacter.h"
 #include "Engine/World.h"
@@ -28,7 +26,7 @@ void ABossAIController::Think()
 	APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Player)
 	{
-		StopMovement(); // jucatorul a murit
+		StopMovement();
 		return;
 	}
 	if (Boss->IsBusy())
@@ -39,7 +37,6 @@ void ABossAIController::Think()
 	const float Now = GetWorld()->GetTimeSeconds();
 	const float Distance = Boss->DistanceTo2D(Player);
 	const int32 Phase = Boss->GetPhase();
-	// Cu cat faza e mai mare, cu atat atacurile vin mai des.
 	const float Cooldown = Phase >= 3 ? 0.6f : (Phase == 2 ? 0.8f : 1.f);
 
 	if (Phase >= 2 && Now >= NextSlamTime && Distance < Boss->SlamRadius)

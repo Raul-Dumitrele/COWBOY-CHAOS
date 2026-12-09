@@ -1,6 +1,3 @@
-// CowboyChaos - Boss (Raul)
-// Sticla incendiara aruncata de boss: zboara in arc si explodeaza in flacari la impact.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -25,7 +22,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Boss")
 	float Radius = 280.f;
 
-	/** Arunca o sticla de la Start spre Target, pe o traiectorie in arc. */
 	static ABossProjectile* Launch(AActor* Thrower, const FVector& Start, const FVector& Target, float Damage, float Radius);
 
 protected:

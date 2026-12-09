@@ -1,5 +1,3 @@
-// CowboyChaos - Wall jump (Dimi)
-
 #include "Movement/WallJumpFeature.h"
 #include "Movement/WallJumpCourse.h"
 #include "Core/CowboyFeatureSubsystem.h"
@@ -16,7 +14,6 @@
 
 namespace
 {
-	/** Traseul sta in campul liber din sud. */
 	const FVector2D CourseLocation(3000.f, -2300.f);
 }
 
@@ -36,7 +33,6 @@ void UWallJumpFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Control
 {
 	if (!InputContext)
 	{
-		// O actiune separata pe Space: saritura normala din Blueprint ramane neschimbata.
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_WallJump"));
 		JumpAction = FCowboyInput::MakeAction(this, TEXT("IA_WallJump"));
 		FCowboyInput::MapKey(InputContext, JumpAction, EKeys::SpaceBar);
@@ -75,8 +71,8 @@ FVector UWallJumpFeature::FindWallNormal(const ACharacter* Character, AActor*& O
 	{
 		FHitResult Hit;
 		if (Character->GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + Direction * Distance, ECC_Visibility, Params)
-			&& FMath::Abs(Hit.ImpactNormal.Z) < 0.3f // perete aproape vertical
-			&& !Cast<APawn>(Hit.GetActor())) // NPC-urile nu sunt pereti
+			&& FMath::Abs(Hit.ImpactNormal.Z) < 0.3f
+			&& !Cast<APawn>(Hit.GetActor()))
 		{
 			OutWall = Hit.GetActor();
 			return Hit.ImpactNormal.GetSafeNormal2D();
@@ -91,7 +87,7 @@ void UWallJumpFeature::TryWallJump()
 	UWorld* World = GetWorld();
 	if (!Character || !Character->GetCharacterMovement()->IsFalling() || GetFeatureSubsystem()->IsMenuOpen())
 	{
-		return; // pe sol, Space e saritura normala din Blueprint
+		return;
 	}
 	if (World->GetTimeSeconds() - LastJumpTime < 0.25f)
 	{
@@ -103,14 +99,13 @@ void UWallJumpFeature::TryWallJump()
 	{
 		return;
 	}
-	// Nu poti sari de doua ori de pe acelasi perete, in aceeasi directie (trebuie sa alternezi).
 	if (LastWall.Get() == Wall && FVector::DotProduct(Normal, LastWallNormal) > 0.9f)
 	{
 		return;
 	}
 
 	Character->LaunchCharacter(Normal * PushAway + FVector(0.f, 0.f, PushUp), true, true);
-	Character->SetActorRotation(Normal.Rotation()); // personajul se intoarce cu spatele la perete
+	Character->SetActorRotation(Normal.Rotation());
 	LastWall = Wall;
 	LastWallNormal = Normal;
 	LastJumpTime = World->GetTimeSeconds();
@@ -123,7 +118,7 @@ void UWallJumpFeature::TryWallJump()
 
 void UWallJumpFeature::HandleLanded(const FHitResult& Hit)
 {
-	LastWall.Reset(); // pe sol, poti incepe din nou de pe orice perete
+	LastWall.Reset();
 }
 
 void UWallJumpFeature::AppendSelfTestReport(TArray<FString>& OutLines) const
@@ -132,7 +127,6 @@ void UWallJumpFeature::AppendSelfTestReport(TArray<FString>& OutLines) const
 	OutLines.Add(FString::Printf(TEXT("Traseu: %s, wall jump-uri facute: %d"),
 		CourseActor ? *CourseActor->GetActorLocation().ToCompactString() : TEXT("LIPSA"), WallJumpCount));
 
-	// Test: un personaj pus in horn, langa zidul din fata, trebuie sa "vada" peretele cu normala spre +Y.
 	ACharacter* Character = Cast<ACharacter>(GetPlayerPawn());
 	if (CourseActor && Character)
 	{

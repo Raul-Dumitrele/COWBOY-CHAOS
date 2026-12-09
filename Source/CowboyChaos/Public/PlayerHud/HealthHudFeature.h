@@ -1,6 +1,3 @@
-// CowboyChaos - HUD viata (Raul)
-// Bara de viata a jucatorului (stanga-sus), citita din variabila Health a Blueprint-ului.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -11,7 +8,6 @@
 class UProgressBar;
 class UTextBlock;
 
-/** Widget-ul barei de viata. */
 UCLASS()
 class COWBOYCHAOS_API UHealthHudWidget : public UCowboyWidget
 {
@@ -42,7 +38,6 @@ public:
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
 private:
-	/** Actualizare de 10 ori pe secunda (mai ieftin decat Tick, suficient pentru o bara). */
 	void Refresh();
 
 	UPROPERTY()

@@ -1,14 +1,10 @@
-// CowboyChaos - Economie (Bobo)
-// Portofelul jucatorului: monedele culese (BD_Coin) intra aici si pot fi cheltuite la magazin.
-// Inamicii invinsi lasa cate o moneda.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Core/CowboyFeature.h"
 #include "WalletFeature.generated.h"
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnWalletChanged, int32 /*NewCoins*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnWalletChanged, int32  );
 
 UCLASS()
 class COWBOYCHAOS_API UWalletFeature : public UCowboyFeature
@@ -24,13 +20,11 @@ public:
 	int32 GetCoins() const { return Coins; }
 	void AddCoins(int32 Amount);
 
-	/** Plateste daca ai destui bani. Returneaza false (si nu scade nimic) daca nu ai. */
 	bool TrySpend(int32 Price);
 
 	FOnWalletChanged OnWalletChanged;
 
 private:
-	/** Muta monedele din variabila Coins a Blueprint-ului in portofel (de 5 ori pe secunda). */
 	void AbsorbBlueprintCoins();
 	void UpdateCoinsText();
 

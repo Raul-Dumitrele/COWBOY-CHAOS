@@ -1,5 +1,3 @@
-// CowboyChaos - Wall jump (Dimi)
-
 #include "Movement/WallJumpCourse.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyWorld.h"
@@ -10,8 +8,8 @@
 
 namespace
 {
-	const FLinearColor WallColor(0.42f, 0.27f, 0.14f);   // lemn inchis
-	const FLinearColor PlatformColor(0.75f, 0.55f, 0.3f); // lemn deschis
+	const FLinearColor WallColor(0.42f, 0.27f, 0.14f);
+	const FLinearColor PlatformColor(0.75f, 0.55f, 0.3f);
 	constexpr float WallLength = 600.f;
 	constexpr float WallThickness = 40.f;
 }
@@ -34,7 +32,6 @@ AWallJumpCourse::AWallJumpCourse()
 
 FVector AWallJumpCourse::GetPlatformTop() const
 {
-	// Platforma sta pe zidul din spate (Y pozitiv), spre exterior, ca sa nu acopere hornul.
 	return GetActorTransform().TransformPosition(FVector(0.f, GapWidth * 0.5f + 220.f, PlatformHeight + 20.f));
 }
 
@@ -43,12 +40,9 @@ void AWallJumpCourse::BeginPlay()
 	Super::BeginPlay();
 
 	const float HalfGap = GapWidth * 0.5f + WallThickness * 0.5f;
-	// Zidul din fata e mai inalt: de pe el te impingi ultima data spre platforma.
 	AddBlock(FVector(0.f, -HalfGap, (PlatformHeight + 300.f) * 0.5f), FVector(WallLength, WallThickness, PlatformHeight + 300.f), WallColor);
 	AddBlock(FVector(0.f, HalfGap, PlatformHeight * 0.5f), FVector(WallLength, WallThickness, PlatformHeight), WallColor);
-	// Platforma de sus (pe zidul din spate, iese spre exterior).
 	AddBlock(FVector(0.f, HalfGap + 200.f, PlatformHeight), FVector(WallLength, 440.f, 40.f), PlatformColor);
-	// Treapta de start, ca sa fie clar unde incepi.
 	AddBlock(FVector(-WallLength * 0.5f - 120.f, 0.f, 15.f), FVector(200.f, GapWidth, 30.f), PlatformColor);
 
 	GoalZone->SetRelativeLocation(FVector(0.f, HalfGap + 200.f, PlatformHeight + 120.f));
@@ -63,7 +57,7 @@ UStaticMeshComponent* AWallJumpCourse::AddBlock(const FVector& Center, const FVe
 	Block->SetStaticMesh(FCowboyWorld::Load<UStaticMesh>(CowboyAssets::Cube));
 	Block->SetupAttachment(GetRootComponent());
 	Block->SetRelativeLocation(Center);
-	Block->SetRelativeScale3D(SizeCm / 100.f); // cubul din engine are 100 cm
+	Block->SetRelativeScale3D(SizeCm / 100.f);
 	Block->SetCollisionProfileName(TEXT("BlockAll"));
 	Block->RegisterComponent();
 	FCowboyWorld::Tint(Block, Color);
@@ -72,7 +66,6 @@ UStaticMeshComponent* AWallJumpCourse::AddBlock(const FVector& Center, const FVe
 
 void AWallJumpCourse::SpawnRewards()
 {
-	// Monedele existente ale jocului (BD_Coin), puse pe platforma.
 	UClass* CoinClass = LoadClass<AActor>(nullptr, CowboyAssets::CoinClass);
 	if (!CoinClass)
 	{

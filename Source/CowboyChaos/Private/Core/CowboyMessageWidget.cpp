@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyMessageWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
@@ -10,7 +8,7 @@
 
 void UCowboyMessageWidget::BuildWidgetTree()
 {
-	SetVisibility(ESlateVisibility::HitTestInvisible); // nu blocheaza click-urile
+	SetVisibility(ESlateVisibility::HitTestInvisible);
 
 	Lines = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("Lines"));
 	PlaceOnCanvas(Lines, FAnchors(0.5f, 1.f), FVector2D(0.5f, 1.f), FVector2D(0.f, -150.f));
@@ -44,7 +42,7 @@ void UCowboyMessageWidget::PushMessage(const FText& Message, float Duration, con
 
 	while (Lines->GetChildrenCount() > MaxLines)
 	{
-		Lines->RemoveChildAt(0); // cel mai vechi mesaj
+		Lines->RemoveChildAt(0);
 	}
 
 	UWorld* World = GetWorld();

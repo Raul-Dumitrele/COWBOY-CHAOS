@@ -1,6 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-// Porneste inventarul: pune itemele pe harta, adauga inventarul jucatorului si tastele I / Q / G.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -25,10 +22,8 @@ public:
 
 	UInventoryComponent* GetInventory() const { return Inventory; }
 
-	/** Foloseste un item din inventar (vindecare, dinamita, potcoava). True daca s-a consumat. */
 	bool UseItem(FName ItemId);
 
-	/** Deschide / inchide meniul de inventar. */
 	void ToggleMenu();
 
 private:

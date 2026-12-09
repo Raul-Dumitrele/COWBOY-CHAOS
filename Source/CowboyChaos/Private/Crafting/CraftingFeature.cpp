@@ -1,5 +1,3 @@
-// CowboyChaos - Crafting (Raul)
-
 #include "Crafting/CraftingFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyInput.h"
@@ -18,8 +16,6 @@
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
-
-// ======================= Meniu =======================
 
 void UCraftingMenuWidget::BuildWidgetTree()
 {
@@ -98,7 +94,6 @@ void UCraftingMenuWidget::AddRecipeRow(int32 RecipeIndex, const FCowboyRecipe& R
 		Inventory.GetCount(Recipe.Result))), 20, FLinearColor::White, true));
 	Texts->AddChildToVerticalBox(MakeText(Result->Description, 14, FLinearColor(0.85f, 0.8f, 0.7f)));
 
-	// Fiecare ingredient: verde daca il ai, rosu daca lipseste.
 	UHorizontalBox* Needs = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	for (const FCowboyItemStack& Ingredient : Recipe.Ingredients)
 	{
@@ -134,8 +129,6 @@ void UCraftingMenuWidget::AddRecipeRow(int32 RecipeIndex, const FCowboyRecipe& R
 	AddToList(Rows, Card, 4.f);
 }
 
-// ======================= Sistem =======================
-
 void UCraftingFeature::StartFeature()
 {
 	GetFeatureSubsystem()->AddKeyHint(FText::FromString(TEXT("C - Crafting")));
@@ -146,7 +139,7 @@ void UCraftingFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Control
 	if (!InputContext)
 	{
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_Crafting"));
-		ToggleAction = FCowboyInput::MakeAction(this, TEXT("IA_Crafting"), EInputActionValueType::Boolean, /*bTriggerWhenPaused*/ true);
+		ToggleAction = FCowboyInput::MakeAction(this, TEXT("IA_Crafting"), EInputActionValueType::Boolean,   true);
 		FCowboyInput::MapKey(InputContext, ToggleAction, EKeys::C);
 	}
 	FCowboyInput::AddContext(Controller, InputContext);
@@ -216,7 +209,6 @@ void UCraftingFeature::AppendSelfTestReport(TArray<FString>& OutLines) const
 {
 	OutLines.Add(FString::Printf(TEXT("Retete: %d, legat la inventar: %s"), FRecipeBook::GetAll().Num(), GetInventory() ? TEXT("da") : TEXT("NU")));
 
-	// Test functional: craftam fiecare reteta pe un inventar temporar.
 	int32 Passed = 0;
 	for (const FCowboyRecipe& Recipe : FRecipeBook::GetAll())
 	{

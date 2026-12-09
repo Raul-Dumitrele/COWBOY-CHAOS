@@ -1,6 +1,3 @@
-// CowboyChaos - Crafting (Raul)
-// Tasta C deschide meniul de crafting: combini materiale culese in iteme noi.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -15,7 +12,6 @@ class UInventoryComponent;
 class UVerticalBox;
 struct FCowboyRecipe;
 
-/** Meniul de crafting: o linie pentru fiecare reteta. */
 UCLASS()
 class COWBOYCHAOS_API UCraftingMenuWidget : public UCowboyWidget
 {
@@ -46,15 +42,13 @@ class COWBOYCHAOS_API UCraftingFeature : public UCowboyFeature
 	GENERATED_BODY()
 
 public:
-	virtual int32 GetStartOrder() const override { return 20; } // dupa inventar
+	virtual int32 GetStartOrder() const override { return 20; }
 	virtual void StartFeature() override;
 	virtual void OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller) override;
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
-	/** Inventarul jucatorului (de la sistemul de inventar). */
 	UInventoryComponent* GetInventory() const;
 
-	/** Craftează reteta cu indexul dat; afiseaza mesajul potrivit. */
 	bool CraftRecipe(int32 RecipeIndex);
 
 	void ToggleMenu();

@@ -1,5 +1,3 @@
-// CowboyChaos - HUD viata (Raul)
-
 #include "PlayerHud/HealthHudFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyPlayerBridge.h"
@@ -43,7 +41,6 @@ void UHealthHudWidget::SetHealth(float Current, float Max)
 {
 	const float Percent = Max > 0.f ? FMath::Clamp(Current / Max, 0.f, 1.f) : 0.f;
 	Bar->SetPercent(Percent);
-	// Verde -> galben -> rosu, dupa cat de ranit esti.
 	const FLinearColor Color = Percent > 0.6f ? FLinearColor(0.2f, 0.85f, 0.25f)
 		: Percent > 0.3f ? FLinearColor(0.95f, 0.75f, 0.15f) : FLinearColor(0.9f, 0.15f, 0.12f);
 	Bar->SetFillColorAndOpacity(Color);

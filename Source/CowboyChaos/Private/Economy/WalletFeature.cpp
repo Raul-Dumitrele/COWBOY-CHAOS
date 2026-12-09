@@ -1,5 +1,3 @@
-// CowboyChaos - Economie (Bobo)
-
 #include "Economy/WalletFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyPlayerBridge.h"
@@ -12,7 +10,6 @@
 void UWalletFeature::StartFeature()
 {
 	UWorld* World = GetWorld();
-	// Inamicii de pe harta + cei care apar mai tarziu (ex: ajutoarele boss-ului) lasa o moneda la moarte.
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		WatchEnemy(*It);
@@ -26,7 +23,6 @@ void UWalletFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controlle
 	UpdateCoinsText();
 	if (!bSelfTestCoinsGiven && FParse::Param(FCommandLine::Get(), TEXT("CowboySelfTest")))
 	{
-		// Auto-test: punem 3 monede direct in variabila Blueprint-ului; portofelul trebuie sa le preia.
 		bSelfTestCoinsGiven = true;
 		FCowboyPlayerBridge::SetCoins(Pawn, 3);
 	}
@@ -59,7 +55,6 @@ void UWalletFeature::HandleEnemyDestroyed(AActor* DestroyedActor)
 	}
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	// Putin intr-o parte, ca sa nu se suprapuna cu materialele lasate de acelasi inamic.
 	if (World->SpawnActor<AActor>(CoinClass, DestroyedActor->GetActorLocation() + FVector(60.f, 0.f, 0.f), FRotator::ZeroRotator, Params))
 	{
 		++CoinsDropped;
@@ -74,7 +69,6 @@ void UWalletFeature::AbsorbBlueprintCoins()
 	{
 		return;
 	}
-	// Golim contorul Blueprint-ului (victoria vine acum de la boss, nu de la 10 monede).
 	FCowboyPlayerBridge::SetCoins(Pawn, 0);
 	TotalCollected += BlueprintCoins;
 	AddCoins(BlueprintCoins);

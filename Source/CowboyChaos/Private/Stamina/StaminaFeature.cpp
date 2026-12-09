@@ -1,5 +1,3 @@
-// CowboyChaos - Stamina (Bobo)
-
 #include "Stamina/StaminaFeature.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyInput.h"
@@ -21,12 +19,10 @@
 
 namespace
 {
-	constexpr float UpdateInterval = 0.05f; // 20 actualizari pe secunda: bara se misca lin, fara Tick
+	constexpr float UpdateInterval = 0.05f;
 	const FLinearColor StaminaColor(0.95f, 0.8f, 0.15f);
 	const FLinearColor ExhaustedColor(0.5f, 0.45f, 0.4f);
 }
-
-// ======================= Bara =======================
 
 void UStaminaHudWidget::BuildWidgetTree()
 {
@@ -51,7 +47,6 @@ void UStaminaHudWidget::BuildWidgetTree()
 		ValueSlot->SetPadding(FMargin(10.f, 0.f, 0.f, 0.f));
 	}
 	Panel->SetContent(Row);
-	// Imediat sub bara de viata (care sta la Y = 20).
 	PlaceOnCanvas(Panel, FAnchors(0.f, 0.f), FVector2D(0.f, 0.f), FVector2D(24.f, 62.f));
 }
 
@@ -61,8 +56,6 @@ void UStaminaHudWidget::SetStamina(float Current, float Max, bool bExhausted)
 	Bar->SetFillColorAndOpacity(bExhausted ? ExhaustedColor : StaminaColor);
 	Value->SetText(FText::FromString(FString::Printf(TEXT("%.0f / %.0f"), Current, Max)));
 }
-
-// ======================= Sistem =======================
 
 void UStaminaFeature::StartFeature()
 {
@@ -92,7 +85,6 @@ void UStaminaFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controll
 		}
 	}
 
-	// Viteza normala a personajului nou (o pastram ca sa revenim la ea dupa sprint).
 	if (const ACharacter* Character = Cast<ACharacter>(Pawn))
 	{
 		BaseWalkSpeed = Character->GetCharacterMovement()->MaxWalkSpeed;
@@ -140,7 +132,6 @@ void UStaminaFeature::UpdateStamina()
 		LastSprintTime = Now;
 		if (Stamina <= 0.f)
 		{
-			// Epuizat: nu mai poti alerga pana nu se reface un sfert din bara.
 			bExhausted = true;
 			GetFeatureSubsystem()->ShowMessage(FText::FromString(TEXT("Esti obosit! Asteapta sa-ti revii.")), 1.5f, FLinearColor(1.f, 0.8f, 0.4f));
 		}
@@ -156,7 +147,7 @@ void UStaminaFeature::UpdateStamina()
 	const bool bShouldSprint = bCanSprint && Stamina > 0.f;
 	if (bShouldSprint != bSprinting)
 	{
-		ApplySpeed(bShouldSprint); // schimbam viteza doar cand se schimba starea
+		ApplySpeed(bShouldSprint);
 	}
 	Widget->SetStamina(Stamina, MaxStamina, bExhausted);
 }
@@ -174,7 +165,6 @@ void UStaminaFeature::AddMaxStamina(float Amount)
 
 void UStaminaFeature::RunSelfTest()
 {
-	// Simuleaza Shift tinut apasat 1.5 secunde, cu personajul "in miscare".
 	bWantsSprint = true;
 	bTestForceMoving = true;
 	FTimerHandle EndTimer;

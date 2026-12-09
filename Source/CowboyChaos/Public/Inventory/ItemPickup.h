@@ -1,6 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-// Item care sta pe jos, se roteste si lumineaza; il iei trecand prin el.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -26,7 +23,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Pickup")
 	int32 Count = 1;
 
-	/** Creeaza un pickup pe sol, in punctul XY (sau exact la Location daca bSnapToGround = false). */
 	static AItemPickup* Spawn(UWorld* World, FName ItemId, int32 Count, const FVector& Location, bool bSnapToGround = true);
 
 protected:

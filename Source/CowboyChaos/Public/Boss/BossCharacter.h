@@ -1,13 +1,10 @@
-// CowboyChaos - Boss (Raul)
-// Black Jack McGraw: seful banditilor. Are 3 faze, lovitura cu ciocanul, saritura cu unda de soc si sticle incendiare.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Core/CowboyNPC.h"
 #include "BossCharacter.generated.h"
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnBossPhaseChanged, int32 /*NewPhase*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnBossPhaseChanged, int32  );
 
 UCLASS()
 class COWBOYCHAOS_API ABossCharacter : public ACowboyNPC
@@ -38,16 +35,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Boss")
 	float ThrowRadius = 280.f;
 
-	/** Viteza de mers in fiecare faza (index 0 = faza 1). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Boss")
 	TArray<float> PhaseSpeeds = { 330.f, 430.f, 520.f };
 
-	/** Faza 2 incepe sub 50% viata, faza 3 sub 20%. */
 	int32 GetPhase() const { return Phase; }
 
 	FOnBossPhaseChanged OnPhaseChanged;
 
-	/** True cat timp executa un atac (AI-ul asteapta). */
 	bool IsBusy() const;
 
 	void StartMelee(AActor* Target);

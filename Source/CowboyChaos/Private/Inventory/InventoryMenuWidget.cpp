@@ -1,5 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-
 #include "Inventory/InventoryMenuWidget.h"
 #include "Inventory/InventoryComponent.h"
 #include "Inventory/InventoryFeature.h"
@@ -84,7 +82,6 @@ void UInventoryMenuWidget::AddItemRow(FName ItemId, int32 Count)
 	}
 	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 
-	// Patrat colorat = "iconita" itemului.
 	UBorder* Swatch = MakePanel(Def->Color, FMargin(0.f));
 	if (UHorizontalBoxSlot* SwatchSlot = Row->AddChildToHorizontalBox(WrapInSize(Swatch, 22.f, 22.f)))
 	{

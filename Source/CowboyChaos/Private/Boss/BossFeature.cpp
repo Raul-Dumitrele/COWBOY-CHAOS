@@ -1,5 +1,3 @@
-// CowboyChaos - Boss (Raul)
-
 #include "Boss/BossFeature.h"
 #include "Boss/BossAIController.h"
 #include "Boss/BossCharacter.h"
@@ -25,8 +23,6 @@ namespace
 	const FLinearColor BossRed(1.f, 0.35f, 0.25f);
 }
 
-// ======================= Bara boss =======================
-
 void UBossHealthWidget::BuildWidgetTree()
 {
 	SetVisibility(ESlateVisibility::HitTestInvisible);
@@ -48,8 +44,6 @@ void UBossHealthWidget::SetBoss(const FText& Name, float Percent, int32 Phase)
 	Bar->SetPercent(Percent);
 }
 
-// ======================= Sistem =======================
-
 void UBossFeature::StartFeature()
 {
 	BuildArena();
@@ -70,7 +64,6 @@ void UBossFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 void UBossFeature::BuildArena()
 {
 	UWorld* World = GetWorld();
-	// Cerc de butoaie, cu o intrare spre sat (nord-est).
 	const float EntranceAngle = 34.f;
 	for (float Angle = 0.f; Angle < 360.f; Angle += 15.f)
 	{
@@ -82,7 +75,6 @@ void UBossFeature::BuildArena()
 		const FVector2D Spot(ArenaX + ArenaRadius * FMath::Cos(Radians), ArenaY + ArenaRadius * FMath::Sin(Radians));
 		FCowboyWorld::SpawnProp(World, CowboyAssets::Barrel, Spot, Angle, FVector(1.4f));
 	}
-	// Torte pe stalpii intrarii si fum in mijloc, ca sa se vada de departe.
 	for (const float Side : { -26.f, 26.f })
 	{
 		const float Radians = FMath::DegreesToRadians(EntranceAngle + Side);
@@ -99,7 +91,6 @@ void UBossFeature::BuildArena()
 	{
 		FCowboyWorld::SpawnEffect(World, CowboyAssets::FxSmoke, Center + FVector(-400.f, -400.f, 0.f), 4.f);
 	}
-	// Decor: roti de caruta si lazi.
 	FCowboyWorld::SpawnProp(World, CowboyAssets::WagonWheel, FVector2D(ArenaX - 700.f, ArenaY + 300.f), 20.f, FVector(1.f), 60.f);
 	FCowboyWorld::SpawnProp(World, CowboyAssets::Crate, FVector2D(ArenaX + 500.f, ArenaY - 650.f), 10.f, FVector(3.f));
 	FCowboyWorld::SpawnProp(World, CowboyAssets::Crate2, FVector2D(ArenaX - 400.f, ArenaY - 800.f), 50.f, FVector(3.f));
@@ -115,7 +106,6 @@ void UBossFeature::SpawnBoss()
 	}
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-	// Boss-ul priveste spre intrarea arenei.
 	Boss = World->SpawnActor<ABossCharacter>(Ground + FVector(0.f, 0.f, 160.f), FRotator(0.f, 34.f, 0.f), Params);
 	if (Boss.IsValid())
 	{
@@ -136,7 +126,6 @@ void UBossFeature::UpdateFight()
 	{
 		StartFight();
 	}
-	// Boss-ul raneste orice: cand e lovit prima data, incepe lupta chiar daca jucatorul e afara.
 	if (!bFightStarted && BossActor->Health < BossActor->MaxHealth)
 	{
 		StartFight();
@@ -198,7 +187,7 @@ void UBossFeature::SpawnMinions()
 		APawn* Minion = GetWorld()->SpawnActor<APawn>(EnemyClass, Ground + FVector(0.f, 0.f, 100.f), BossActor->GetActorRotation(), Params);
 		if (Minion && !Minion->GetController())
 		{
-			Minion->SpawnDefaultController(); // inamicii pusi din cod au nevoie de AI explicit
+			Minion->SpawnDefaultController();
 		}
 		FCowboyWorld::SpawnEffect(GetWorld(), CowboyAssets::FxSmoke, Ground, 1.f);
 	}
@@ -213,7 +202,6 @@ void UBossFeature::HandleBossDied(ACowboyNPC* Npc)
 	}
 	const FVector Location = Npc->GetActorLocation();
 	FCowboyWorld::SpawnEffect(GetWorld(), CowboyAssets::FxExplosion, Location, 1.5f);
-	// Prada boss-ului.
 	AItemPickup::Spawn(GetWorld(), CowboyItems::Horseshoe, 1, Location + FVector(150.f, 0.f, 0.f));
 	AItemPickup::Spawn(GetWorld(), CowboyItems::Tonic, 2, Location + FVector(-150.f, 0.f, 0.f));
 
@@ -224,7 +212,6 @@ void UBossFeature::HandleBossDied(ACowboyNPC* Npc)
 
 void UBossFeature::ShowVictory()
 {
-	// Folosim ecranul de victorie existent al jocului (WB_Victory).
 	APlayerController* Controller = GetPlayerController();
 	UClass* VictoryClass = LoadClass<UUserWidget>(nullptr, CowboyAssets::VictoryWidget);
 	if (!Controller || !VictoryClass)
@@ -253,7 +240,6 @@ void UBossFeature::AppendSelfTestReport(TArray<FString>& OutLines) const
 	OutLines.Add(FString::Printf(TEXT("Boss: %s la %s, viata %.0f/%.0f, AI=%s"), *BossActor->BossName.ToString(),
 		*BossActor->GetActorLocation().ToCompactString(), BossActor->Health, BossActor->MaxHealth, AI ? TEXT("da") : TEXT("NU")));
 
-	// Test: damage standard Unreal -> viata scade, iar la 49% trece in faza 2.
 	const float Before = BossActor->Health;
 	UGameplayStatics::ApplyDamage(BossActor, 10.f, nullptr, nullptr, UDamageType::StaticClass());
 	const bool bDamageOk = FMath::IsNearlyEqual(BossActor->Health, Before - 10.f);

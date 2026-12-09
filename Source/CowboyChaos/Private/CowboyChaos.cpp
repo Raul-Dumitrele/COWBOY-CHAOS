@@ -1,5 +1,3 @@
-// CowboyChaos - inregistrarea modulului principal de joc.
-
 #include "CowboyChaos.h"
 #include "Modules/ModuleManager.h"
 

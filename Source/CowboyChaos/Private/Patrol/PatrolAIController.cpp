@@ -1,5 +1,3 @@
-// CowboyChaos - AI care patruleaza (Dimi)
-
 #include "Patrol/PatrolAIController.h"
 #include "Patrol/PatrolGuard.h"
 #include "Core/CowboyFeatureSubsystem.h"
@@ -13,7 +11,6 @@
 
 APatrolAIController::APatrolAIController()
 {
-	// Vazul gardianului: 14 m in fata, con de 140 de grade; jucatorul nu are echipa, deci e "neutru".
 	Perception = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("Perception"));
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("SightConfig"));
 	SightConfig->SightRadius = 1400.f;
@@ -46,7 +43,7 @@ void APatrolAIController::HandlePerception(AActor* Actor, FAIStimulus Stimulus)
 {
 	if (!FCowboyWorld::IsPlayer(Actor))
 	{
-		return; // ignora ceilalti NPC
+		return;
 	}
 	bCanSeeTarget = Stimulus.WasSuccessfullySensed();
 	if (bCanSeeTarget)
@@ -95,7 +92,6 @@ void APatrolAIController::Think()
 	const float Now = GetWorld()->GetTimeSeconds();
 	APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
 
-	// Daca a fost lovit (ex: din spate), se intoarce dupa jucator chiar daca nu l-a vazut.
 	if (Player && State != EPatrolState::Chase && Now - Guard->GetLastDamageTime() < 0.5f)
 	{
 		Target = Player;
@@ -112,7 +108,6 @@ void APatrolAIController::Think()
 		AActor* Chased = Target.Get();
 		if (!Chased || !Player || Chased != Player || Now - LastSeenTime > Guard->ForgetSeconds)
 		{
-			// L-a pierdut (sau jucatorul a murit): se intoarce pe traseu.
 			SetState(EPatrolState::Return);
 			return;
 		}
@@ -151,7 +146,6 @@ void APatrolAIController::ThinkPatrol(APatrolGuard& Guard)
 	const float Now = GetWorld()->GetTimeSeconds();
 	if (State == EPatrolState::Return)
 	{
-		// Se intoarce la cel mai apropiat punct al traseului, apoi patruleaza normal.
 		float Best = TNumericLimits<float>::Max();
 		for (int32 Index = 0; Index < Guard.PatrolPoints.Num(); ++Index)
 		{
@@ -169,7 +163,6 @@ void APatrolAIController::ThinkPatrol(APatrolGuard& Guard)
 	const FVector Point = Guard.PatrolPoints[PointIndex % Guard.PatrolPoints.Num()];
 	if (FVector::Dist2D(Point, Guard.GetActorLocation()) < 120.f)
 	{
-		// A ajuns: asteapta putin, apoi merge la urmatorul punct.
 		if (WaitUntil <= 0.f)
 		{
 			WaitUntil = Now + WaitAtPoint;

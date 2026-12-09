@@ -1,6 +1,3 @@
-// CowboyChaos - Arma noua: arcul (Bobo)
-// Sageata trasa cu arcul: zboara in arc de cerc, raneste primul personaj lovit, se infige in rest.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -22,10 +19,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Arc")
 	float Damage = 40.f;
 
-	/** Lanseaza sageata spre Direction. Shooter = cine trage (nu se poate rani singur). */
 	void Launch(APawn* Shooter, const FVector& Direction, float Speed);
 
-	/** True dupa ce a lovit un personaj (pentru auto-test). */
 	bool HasHitCharacter() const { return bHitCharacter; }
 
 protected:

@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -21,7 +19,6 @@ void UCowboyWidget::NativeOnInitialized()
 
 TSharedRef<SWidget> UCowboyWidget::RebuildWidget()
 {
-	// Pentru widget-uri create fara PlayerContext, NativeOnInitialized nu ruleaza - construim aici.
 	EnsureWidgetTree();
 	return Super::RebuildWidget();
 }
@@ -98,7 +95,7 @@ void UCowboyWidget::AddToList(UVerticalBox* List, UWidget* Widget, float Vertica
 UCowboyButton* UCowboyWidget::MakeButton(const FText& Label, int32 FontSize)
 {
 	UCowboyButton* Button = WidgetTree->ConstructWidget<UCowboyButton>(UCowboyButton::StaticClass());
-	Button->SetBackgroundColor(FLinearColor(0.55f, 0.33f, 0.15f, 1.f)); // maro "western"
+	Button->SetBackgroundColor(FLinearColor(0.55f, 0.33f, 0.15f, 1.f));
 	UTextBlock* Text = MakeText(Label, FontSize, FLinearColor::White, true);
 	Text->SetJustification(ETextJustify::Center);
 	Button->AddChild(Text);

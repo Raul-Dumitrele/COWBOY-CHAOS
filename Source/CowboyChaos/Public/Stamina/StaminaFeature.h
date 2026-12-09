@@ -1,6 +1,3 @@
-// CowboyChaos - Stamina (Bobo)
-// Shift = sprint. Sprintul consuma stamina; cand nu alergi, stamina se reface. Bara e sub bara de viata.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -13,7 +10,6 @@ class UInputMappingContext;
 class UProgressBar;
 class UTextBlock;
 
-/** Bara de stamina (stanga-sus, sub viata). */
 UCLASS()
 class COWBOYCHAOS_API UStaminaHudWidget : public UCowboyWidget
 {
@@ -44,18 +40,15 @@ public:
 	virtual void OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller) override;
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
-	/** Cat consuma sprintul si cat se reface (pe secunda). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Stamina")
 	float DrainPerSecond = 25.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Stamina")
 	float RegenPerSecond = 18.f;
 
-	/** Pauza dupa sprint inainte sa inceapa refacerea. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Stamina")
 	float RegenDelay = 0.8f;
 
-	/** Viteza la sprint = viteza normala x multiplicator. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Stamina")
 	float SprintMultiplier = 1.65f;
 
@@ -63,7 +56,6 @@ public:
 	float GetMaxStamina() const { return MaxStamina; }
 	bool IsSprinting() const { return bSprinting; }
 
-	/** Upgrade (din magazin): creste stamina maxima si o umple. */
 	void AddMaxStamina(float Amount);
 
 private:
@@ -96,7 +88,6 @@ private:
 	bool bSprinting = false;
 	bool bExhausted = false;
 
-	// Auto-test: simulam ca jucatorul alearga, fara sa-l miscam.
 	bool bTestForceMoving = false;
 	float TestSprintSpeed = 0.f;
 	float TestLowestStamina = -1.f;

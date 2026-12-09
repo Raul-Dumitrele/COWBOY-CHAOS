@@ -1,5 +1,3 @@
-// CowboyChaos - Boss (Raul)
-
 #include "Boss/BossProjectile.h"
 #include "Core/CowboyWorld.h"
 #include "Components/SphereComponent.h"
@@ -28,8 +26,8 @@ ABossProjectile::ABossProjectile()
 	Bottle->SetRelativeLocation(FVector(0.f, 0.f, -20.f));
 
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
-	Movement->InitialSpeed = 0.f;            // viteza o calculam noi (arc catre tinta)
-	Movement->MaxSpeed = 0.f;                // fara limita
+	Movement->InitialSpeed = 0.f;
+	Movement->MaxSpeed = 0.f;
 	Movement->bInitialVelocityInLocalSpace = false;
 	Movement->bShouldBounce = false;
 	Movement->bRotationFollowsVelocity = true;
@@ -69,7 +67,6 @@ void ABossProjectile::BeginPlay()
 	Bottle->SetStaticMesh(FCowboyWorld::Load<UStaticMesh>(CowboyAssets::Bottle));
 	Movement->OnProjectileStop.AddDynamic(this, &ABossProjectile::HandleStop);
 
-	// Siguranta: daca nu loveste nimic, explodeaza oricum.
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateUObject(this, &ABossProjectile::Explode), 6.f, false);
 }
@@ -93,9 +90,9 @@ void ABossProjectile::Explode()
 	TArray<AActor*> Ignore;
 	if (GetOwner())
 	{
-		Ignore.Add(GetOwner()); // boss-ul nu se arde singur
+		Ignore.Add(GetOwner());
 	}
 	UGameplayStatics::ApplyRadialDamage(this, Damage, Center, Radius, UDamageType::StaticClass(), Ignore, this,
-		GetInstigatorController(), /*bDoFullDamage*/ true);
+		GetInstigatorController(),   true);
 	Destroy();
 }

@@ -1,6 +1,3 @@
-// CowboyChaos - Meniu de pauza (Dimi)
-// P sau Escape pune jocul pe pauza si deschide meniul: Continua, Restart, Meniu principal, Iesire.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -14,7 +11,6 @@ class UPauseMenuFeature;
 class UTextBlock;
 class UVerticalBox;
 
-/** Meniul de pauza: butoane + lista cu tastele jocului. */
 UCLASS()
 class COWBOYCHAOS_API UPauseMenuWidget : public UCowboyWidget
 {
@@ -23,7 +19,6 @@ class COWBOYCHAOS_API UPauseMenuWidget : public UCowboyWidget
 public:
 	void Init(UPauseMenuFeature* InFeature);
 
-	/** Reface lista de controale (sistemele pot adauga taste oricand). */
 	void RefreshControls();
 
 protected:
@@ -49,7 +44,6 @@ public:
 	virtual void OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller) override;
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
-	/** Deschide / inchide meniul de pauza. Nu face nimic daca e deschis alt meniu (inventar, magazin...). */
 	UFUNCTION(BlueprintCallable, Category = "Cowboy|Pauza")
 	void TogglePause();
 

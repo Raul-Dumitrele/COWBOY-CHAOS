@@ -1,6 +1,3 @@
-// CowboyChaos - Wall jump (Dimi)
-// In aer, langa un perete, SPACE te impinge in sus si in directia opusa peretelui.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -18,11 +15,9 @@ class COWBOYCHAOS_API UWallJumpFeature : public UCowboyFeature
 	GENERATED_BODY()
 
 public:
-	/** Cat de departe cautam peretele (cm, de la marginea capsulei). */
 	UPROPERTY(EditAnywhere, Category = "Cowboy|WallJump")
 	float WallReach = 60.f;
 
-	/** Cat de tare te impinge departe de perete si in sus. */
 	UPROPERTY(EditAnywhere, Category = "Cowboy|WallJump")
 	float PushAway = 700.f;
 
@@ -33,10 +28,6 @@ public:
 	virtual void OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller) override;
 	virtual void AppendSelfTestReport(TArray<FString>& OutLines) const override;
 
-	/**
-	 * Cauta un perete aproape de personaj (in fata, stanga, dreapta, spate).
-	 * Returneaza normala peretelui (spre personaj) sau zero daca nu e niciun perete.
-	 */
 	FVector FindWallNormal(const ACharacter* Character, AActor*& OutWall) const;
 
 private:

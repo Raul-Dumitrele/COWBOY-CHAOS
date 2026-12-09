@@ -1,5 +1,3 @@
-// CowboyChaos - Arma noua: arcul (Bobo)
-
 #include "Weapons/ArrowProjectile.h"
 #include "Core/CowboyWorld.h"
 #include "Components/SphereComponent.h"
@@ -13,8 +11,7 @@
 
 namespace
 {
-	/** Modelul sagetii din pachet e culcat pe alta axa; il rotim ca varful sa fie spre directia de zbor (X). */
-	const FRotator ArrowMeshRotation(-90.f, 0.f, 0.f); // modelul e lung pe Z: il culcam pe X
+	const FRotator ArrowMeshRotation(-90.f, 0.f, 0.f);
 }
 
 AArrowProjectile::AArrowProjectile()
@@ -24,7 +21,7 @@ AArrowProjectile::AArrowProjectile()
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
 	Collision->InitSphereRadius(6.f);
 	Collision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
-	Collision->SetNotifyRigidBodyCollision(true); // ca sa primim evenimentul de lovire
+	Collision->SetNotifyRigidBodyCollision(true);
 	SetRootComponent(Collision);
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
@@ -33,7 +30,7 @@ AArrowProjectile::AArrowProjectile()
 	Mesh->SetRelativeRotation(ArrowMeshRotation);
 
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
-	Movement->bAutoActivate = false; // pornim abia in Launch, cu directia corecta
+	Movement->bAutoActivate = false;
 	Movement->ProjectileGravityScale = 0.25f;
 	Movement->bRotationFollowsVelocity = true;
 	Movement->bShouldBounce = false;
@@ -71,7 +68,6 @@ void AArrowProjectile::HandleHit(UPrimitiveComponent* HitComponent, AActor* Othe
 
 	if (OtherActor->IsA<APawn>())
 	{
-		// Personaj: damage prin sistemul standard (inamicii BP il primesc pe AnyDamage), apoi sageata dispare.
 		bHitCharacter = true;
 		AController* InstigatorController = GetInstigator() ? GetInstigator()->GetController() : nullptr;
 		UGameplayStatics::ApplyDamage(OtherActor, Damage, InstigatorController, this, UDamageType::StaticClass());
@@ -80,7 +76,6 @@ void AArrowProjectile::HandleHit(UPrimitiveComponent* HitComponent, AActor* Othe
 		Destroy();
 		return;
 	}
-	// Perete / sol: se infige si mai sta cateva secunde.
 	FCowboyWorld::SpawnEffect(GetWorld(), CowboyAssets::FxHitWood, Hit.ImpactPoint, 0.4f);
 	AttachToComponent(OtherComp, FAttachmentTransformRules::KeepWorldTransform);
 	SetLifeSpan(4.f);

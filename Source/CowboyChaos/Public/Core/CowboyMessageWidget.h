@@ -1,6 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-// Mesaje scurte afisate jos, in centrul ecranului ("Ai luat 3x Lemn", "Nu ai destui bani"...).
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -15,10 +12,8 @@ class COWBOYCHAOS_API UCowboyMessageWidget : public UCowboyWidget
 	GENERATED_BODY()
 
 public:
-	/** Adauga un mesaj; dispare dupa Duration secunde. Se pastreaza maxim MaxLines mesaje. */
 	void PushMessage(const FText& Message, float Duration, const FLinearColor& Color);
 
-	/** Linie permanenta in lista de taste (stanga-jos). */
 	void AddHint(const FText& Hint);
 
 protected:

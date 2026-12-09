@@ -1,6 +1,3 @@
-// CowboyChaos - Boss (Raul)
-// Construieste arena din sud-vest, creeaza boss-ul, afiseaza bara lui si da victoria cand moare.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -13,7 +10,6 @@ class ACowboyNPC;
 class UProgressBar;
 class UTextBlock;
 
-/** Bara de viata a boss-ului (sus, la mijloc). */
 UCLASS()
 class COWBOYCHAOS_API UBossHealthWidget : public UCowboyWidget
 {
@@ -39,7 +35,6 @@ class COWBOYCHAOS_API UBossFeature : public UCowboyFeature
 	GENERATED_BODY()
 
 public:
-	/** Centrul arenei (camp liber la sud-vest de sat) si raza ei. */
 	static constexpr float ArenaX = -1200.f;
 	static constexpr float ArenaY = -2300.f;
 	static constexpr float ArenaRadius = 1250.f;

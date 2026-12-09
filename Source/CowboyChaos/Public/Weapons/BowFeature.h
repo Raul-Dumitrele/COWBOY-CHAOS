@@ -1,6 +1,3 @@
-// CowboyChaos - Arma noua: arcul (Bobo)
-// Arcul se cumpara de la magazin. Click dreapta = trage o sageata spre centrul ecranului, T = reincarca.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -15,7 +12,6 @@ class UInputMappingContext;
 class UStaticMeshComponent;
 class UTextBlock;
 
-/** Munitia (dreapta-jos). */
 UCLASS()
 class COWBOYCHAOS_API UBowHudWidget : public UCowboyWidget
 {
@@ -60,16 +56,13 @@ public:
 
 	bool HasBow() const { return bHasBow; }
 
-	/** Primesti arcul (de la magazin): incarcat + cateva sageti de rezerva. */
 	void GiveBow();
 
-	/** Sageti in plus (rezerva). */
 	void AddArrows(int32 Count);
 
 	void Fire();
 	void Reload();
 
-	/** Trage o sageata spre un punct din lume (folosit de Fire si de auto-test). */
 	AArrowProjectile* FireArrowAt(const FVector& TargetPoint);
 
 private:
@@ -104,7 +97,6 @@ private:
 	float NextFireTime = 0.f;
 	int32 ArrowsFired = 0;
 
-	// Auto-test
 	TWeakObjectPtr<ACowboyNPC> TestDummy;
 	FString SelfTestNote;
 };

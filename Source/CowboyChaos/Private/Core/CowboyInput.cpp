@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyInput.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"

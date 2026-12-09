@@ -1,5 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-
 #include "Inventory/DynamiteProjectile.h"
 #include "Core/CowboyWorld.h"
 #include "Components/SphereComponent.h"
@@ -19,7 +17,7 @@ ADynamiteProjectile::ADynamiteProjectile()
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
 	Collision->InitSphereRadius(10.f);
 	Collision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
-	Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore); // trece pe langa personaje, explozia ii prinde
+	Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetRootComponent(Collision);
 
 	Stick = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Stick"));
@@ -44,7 +42,6 @@ ADynamiteProjectile* ADynamiteProjectile::Throw(APawn* Thrower)
 	{
 		return nullptr;
 	}
-	// Directia camerei, putin in sus, ca sa zboare in arc.
 	FRotator Aim = Thrower->GetControlRotation();
 	Aim.Pitch = FMath::Clamp(Aim.Pitch, -10.f, 45.f) + 15.f;
 	const FVector Start = Thrower->GetActorLocation() + Thrower->GetActorForwardVector() * 60.f + FVector(0.f, 0.f, 60.f);
@@ -78,13 +75,12 @@ void ADynamiteProjectile::Explode()
 	FCowboyWorld::SpawnEffect(GetWorld(), CowboyAssets::FxExplosion, Center, 1.2f);
 	FCowboyWorld::PlaySound(GetWorld(), CowboyAssets::SoundHit, Center, 1.5f);
 
-	// Damage prin sistemul standard Unreal: inamicii din Blueprint il primesc pe "AnyDamage".
 	TArray<AActor*> Ignore;
 	if (APawn* Thrower = GetInstigator())
 	{
-		Ignore.Add(Thrower); // nu te ranesti singur
+		Ignore.Add(Thrower);
 	}
 	UGameplayStatics::ApplyRadialDamage(this, Damage, Center, Radius, UDamageType::StaticClass(), Ignore, this,
-		GetInstigatorController(), /*bDoFullDamage*/ true);
+		GetInstigatorController(),   true);
 	Destroy();
 }

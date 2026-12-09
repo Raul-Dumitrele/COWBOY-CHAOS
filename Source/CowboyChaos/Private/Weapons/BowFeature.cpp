@@ -1,5 +1,3 @@
-// CowboyChaos - Arma noua: arcul (Bobo)
-
 #include "Weapons/BowFeature.h"
 #include "Weapons/ArrowProjectile.h"
 #include "Core/CowboyFeatureSubsystem.h"
@@ -24,13 +22,10 @@
 
 namespace
 {
-	/** Osul mainii stangi (arcul se tine in stanga). */
 	const FName BowHandBone(TEXT("hand_l"));
 	const FRotator BowInHandRotation(0.f, 0.f, 0.f);
 	constexpr int32 StartingReserve = 12;
 }
-
-// ======================= HUD munitie =======================
 
 void UBowHudWidget::BuildWidgetTree()
 {
@@ -53,8 +48,6 @@ void UBowHudWidget::SetAmmo(int32 Loaded, int32 MagazineSize, int32 Reserve, boo
 		: Loaded == 0 ? TEXT("T - reincarca") : TEXT("Click dreapta - trage   T - reincarca");
 	StatusText->SetText(FText::FromString(Status));
 }
-
-// ======================= Sistem =======================
 
 void UBowFeature::StartFeature()
 {
@@ -90,7 +83,7 @@ void UBowFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 		Hud = CreateWidget<UBowHudWidget>(Controller, UBowHudWidget::StaticClass());
 		Hud->AddToViewport(10);
 	}
-	BowMesh = nullptr; // personaj nou: arcul trebuie pus din nou in mana
+	BowMesh = nullptr;
 	AttachBowToPlayer();
 	RefreshHud();
 }
@@ -162,11 +155,10 @@ void UBowFeature::Fire()
 	}
 	if (Loaded <= 0)
 	{
-		Reload(); // gol: reincarca automat
+		Reload();
 		return;
 	}
 
-	// Tinta = ce se afla in centrul ecranului (raza din camera).
 	FVector CameraLocation;
 	FRotator CameraRotation;
 	Controller->GetPlayerViewPoint(CameraLocation, CameraRotation);
@@ -240,7 +232,6 @@ void UBowFeature::RunSelfTest()
 		return;
 	}
 	GiveBow();
-	// O tinta de proba (NPC cu 1000 viata) la 5 m in fata jucatorului, apoi tragem in ea.
 	FVector Ground;
 	const FVector Ahead = Pawn->GetActorLocation() + Pawn->GetActorForwardVector() * 500.f;
 	if (!FCowboyWorld::FindGround(GetWorld(), FVector2D(Ahead), Ground))

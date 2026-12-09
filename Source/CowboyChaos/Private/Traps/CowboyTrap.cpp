@@ -1,5 +1,3 @@
-// CowboyChaos - Capcane (Dimi)
-
 #include "Traps/CowboyTrap.h"
 #include "Core/CowboyFeatureSubsystem.h"
 #include "Core/CowboyWorld.h"
@@ -22,11 +20,9 @@ namespace
 	const FLinearColor WarningColor(0.85f, 0.65f, 0.1f);
 }
 
-// ======================= Baza =======================
-
 ACowboyTrap::ACowboyTrap()
 {
-	PrimaryActorTick.bCanEverTick = false; // capcanele merg pe timere
+	PrimaryActorTick.bCanEverTick = false;
 	Zone = CreateDefaultSubobject<UBoxComponent>(TEXT("Zone"));
 	Zone->SetBoxExtent(FVector(90.f, 90.f, 60.f));
 	Zone->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
@@ -58,7 +54,6 @@ void ACowboyTrap::HurtActor(AActor* Victim, float Amount)
 	{
 		return;
 	}
-	// Prin ApplyDamage: jucatorul (Blueprint) il primeste pe "AnyDamage", NPC-urile pe TakeDamage.
 	UGameplayStatics::ApplyDamage(Victim, Amount, nullptr, this, UDamageType::StaticClass());
 	FCowboyWorld::SpawnEffect(GetWorld(), CowboyAssets::FxBlood, Victim->GetActorLocation(), 0.5f);
 	++HitCount;
@@ -76,9 +71,6 @@ int32 ACowboyTrap::DamageActorsInZone(float Amount)
 	return Inside.Num();
 }
 
-// ======================= Tepi =======================
-// Actorul sta cu originea in centrul zonei (60 cm deasupra solului), deci solul e la Z = -60.
-
 ASpikeTrap::ASpikeTrap()
 {
 	Damage = 20.f;
@@ -87,7 +79,6 @@ ASpikeTrap::ASpikeTrap()
 void ASpikeTrap::BeginPlay()
 {
 	Super::BeginPlay();
-	// Placa de baza + 9 tepi (conuri) in grila.
 	AddPiece(CowboyAssets::Cube, FVector(0.f, 0.f, -58.f), FVector(1.8f, 1.8f, 0.06f), RustColor);
 	for (int32 X = -1; X <= 1; ++X)
 	{
@@ -106,7 +97,7 @@ void ASpikeTrap::SetSpikesUp(bool bUp)
 	for (UStaticMeshComponent* Spike : Spikes)
 	{
 		FVector Location = Spike->GetRelativeLocation();
-		Location.Z = bUp ? -30.f : -78.f; // jos = doar varfurile ies din placa
+		Location.Z = bUp ? -30.f : -78.f;
 		Spike->SetRelativeLocation(Location);
 	}
 }
@@ -125,8 +116,6 @@ void ASpikeTrap::LowerSpikes()
 	SetSpikesUp(false);
 }
 
-// ======================= Capcana de urs =======================
-
 ABearTrap::ABearTrap()
 {
 	Damage = 30.f;
@@ -137,8 +126,7 @@ void ABearTrap::BeginPlay()
 {
 	Super::BeginPlay();
 	AddPiece(CowboyAssets::Cylinder, FVector(0.f, 0.f, -58.f), FVector(1.f, 1.f, 0.04f), MetalColor);
-	AddPiece(CowboyAssets::Cylinder, FVector(0.f, 0.f, -55.f), FVector(0.25f, 0.25f, 0.05f), WarningColor); // placa de declansare
-	// Doua "falci" care se ridica si se inchid.
+	AddPiece(CowboyAssets::Cylinder, FVector(0.f, 0.f, -55.f), FVector(0.25f, 0.25f, 0.05f), WarningColor);
 	for (const float Side : { -1.f, 1.f })
 	{
 		Jaws.Add(AddPiece(CowboyAssets::Cube, FVector(0.f, Side * 45.f, -55.f), FVector(1.f, 0.06f, 0.18f), RustColor));
@@ -151,7 +139,6 @@ void ABearTrap::SetJawsClosed(bool bClosed)
 	for (int32 Index = 0; Index < Jaws.Num(); ++Index)
 	{
 		const float Side = Index == 0 ? -1.f : 1.f;
-		// Deschis: falcile stau intinse pe jos. Inchis: se ridica si se ating la mijloc.
 		Jaws[Index]->SetRelativeLocation(FVector(0.f, Side * (bClosed ? 8.f : 45.f), bClosed ? -35.f : -55.f));
 		Jaws[Index]->SetRelativeRotation(FRotator(0.f, 0.f, bClosed ? Side * -70.f : 0.f));
 	}
@@ -169,7 +156,6 @@ void ABearTrap::NotifyActorBeginOverlap(AActor* OtherActor)
 	FCowboyWorld::PlaySound(GetWorld(), CowboyAssets::SoundHit, GetActorLocation(), 1.2f);
 	HurtActor(OtherActor, Damage);
 
-	// Victima nu se mai poate misca un timp.
 	if (ACharacter* Character = Cast<ACharacter>(OtherActor))
 	{
 		Character->GetCharacterMovement()->DisableMovement();
@@ -201,9 +187,6 @@ void ABearTrap::Rearm()
 	SetJawsClosed(false);
 	bArmed = true;
 }
-
-// ======================= Gura de foc =======================
-// Zona e mai inalta (120 cm in sus si in jos), deci solul e la Z = -120.
 
 AFireTrap::AFireTrap()
 {

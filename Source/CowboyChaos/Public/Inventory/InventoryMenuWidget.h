@@ -1,6 +1,3 @@
-// CowboyChaos - Inventar (Raul)
-// Meniul de inventar (tasta I): lista itemelor, cu buton "Foloseste" pentru cele utilizabile.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -16,7 +13,6 @@ class COWBOYCHAOS_API UInventoryMenuWidget : public UCowboyWidget
 	GENERATED_BODY()
 
 public:
-	/** Leaga meniul de inventarul jucatorului si il umple. */
 	void Init(UInventoryFeature* InFeature);
 
 protected:

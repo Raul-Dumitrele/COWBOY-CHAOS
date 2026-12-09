@@ -1,5 +1,3 @@
-// CowboyChaos - Core (comun echipei)
-
 #include "Core/CowboyPlayerBridge.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/TextBlock.h"
