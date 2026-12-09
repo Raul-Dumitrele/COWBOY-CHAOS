@@ -16,6 +16,9 @@ class COWBOYCHAOS_API ADynamiteProjectile : public AActor
 public:
 	ADynamiteProjectile();
 
+	static constexpr float ThrowSpeed = 1300.f;
+	static constexpr float CollisionRadius = 10.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Dinamita")
 	float Damage = 150.f;
 
@@ -26,6 +29,8 @@ public:
 	float FuseSeconds = 2.f;
 
 	static ADynamiteProjectile* Throw(APawn* Thrower);
+
+	static bool GetThrowLaunch(const APawn* Thrower, FVector& OutStart, FVector& OutVelocity);
 
 protected:
 	virtual void BeginPlay() override;

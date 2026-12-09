@@ -31,7 +31,7 @@ AArrowProjectile::AArrowProjectile()
 
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
 	Movement->bAutoActivate = false;
-	Movement->ProjectileGravityScale = 0.25f;
+	Movement->ProjectileGravityScale = GravityScale;
 	Movement->bRotationFollowsVelocity = true;
 	Movement->bShouldBounce = false;
 

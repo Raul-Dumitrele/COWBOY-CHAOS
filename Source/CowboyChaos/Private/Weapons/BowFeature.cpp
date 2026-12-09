@@ -5,7 +5,10 @@
 #include "Core/CowboyNPC.h"
 #include "Core/CowboyWorld.h"
 #include "Blueprint/WidgetTree.h"
+#include "Camera/CameraComponent.h"
 #include "Components/Border.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextBlock.h"
@@ -14,9 +17,11 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "TimerManager.h"
 
@@ -25,6 +30,11 @@ namespace
 	const FName BowHandBone(TEXT("hand_l"));
 	const FRotator BowInHandRotation(0.f, 0.f, 0.f);
 	constexpr int32 StartingReserve = 12;
+	constexpr int32 AimContextPriority = 100;
+	constexpr float AimUpdateInterval = 0.05f;
+	constexpr float AimTraceDistance = 8000.f;
+	const FLinearColor CrosshairColor(1.f, 1.f, 1.f, 0.9f);
+	const FLinearColor CrosshairTargetColor(1.f, 0.25f, 0.2f, 1.f);
 }
 
 void UBowHudWidget::BuildWidgetTree()
@@ -38,20 +48,59 @@ void UBowHudWidget::BuildWidgetTree()
 	Column->AddChildToVerticalBox(StatusText);
 	Panel->SetContent(Column);
 	PlaceOnCanvas(Panel, FAnchors(1.f, 1.f), FVector2D(1.f, 1.f), FVector2D(-24.f, -24.f));
+
+	UOverlay* Reticle = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
+	auto AddPart = [this, Reticle](float Width, float Height, EHorizontalAlignment HAlign, EVerticalAlignment VAlign)
+	{
+		UBorder* Part = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+		Part->SetBrushColor(CrosshairColor);
+		Part->SetPadding(FMargin(0.f));
+		CrosshairParts.Add(Part);
+		if (UOverlaySlot* PartSlot = Reticle->AddChildToOverlay(WrapInSize(Part, Width, Height)))
+		{
+			PartSlot->SetHorizontalAlignment(HAlign);
+			PartSlot->SetVerticalAlignment(VAlign);
+		}
+	};
+	AddPart(3.f, 12.f, HAlign_Center, VAlign_Top);
+	AddPart(3.f, 12.f, HAlign_Center, VAlign_Bottom);
+	AddPart(12.f, 3.f, HAlign_Left, VAlign_Center);
+	AddPart(12.f, 3.f, HAlign_Right, VAlign_Center);
+	AddPart(4.f, 4.f, HAlign_Center, VAlign_Center);
+
+	Crosshair = WrapInSize(Reticle, 40.f, 40.f);
+	PlaceOnCanvas(Crosshair, FAnchors(0.5f, 0.5f), FVector2D(0.5f, 0.5f), FVector2D::ZeroVector);
+	Crosshair->SetVisibility(ESlateVisibility::Collapsed);
 }
 
-void UBowHudWidget::SetAmmo(int32 Loaded, int32 MagazineSize, int32 Reserve, bool bReloading)
+void UBowHudWidget::SetAmmo(int32 Loaded, int32 MagazineSize, int32 Reserve, bool bReloading, bool bAiming)
 {
 	AmmoText->SetText(FText::FromString(FString::Printf(TEXT("ARC  %d / %d   (+%d)"), Loaded, MagazineSize, Reserve)));
 	const TCHAR* Status = bReloading ? TEXT("Se reincarca...")
 		: Loaded == 0 && Reserve == 0 ? TEXT("Fara sageti - cumpara de la magazin")
-		: Loaded == 0 ? TEXT("T - reincarca") : TEXT("Click dreapta - trage   T - reincarca");
+		: bAiming && Loaded == 0 ? TEXT("T - reincarca   Click dreapta - renunta")
+		: bAiming ? TEXT("Click stanga - trage   Click dreapta - renunta")
+		: Loaded == 0 ? TEXT("T - reincarca")
+		: TEXT("Click dreapta - tinteste   T - reincarca");
 	StatusText->SetText(FText::FromString(Status));
+}
+
+void UBowHudWidget::SetCrosshair(bool bVisible, bool bOnTarget)
+{
+	if (!Crosshair)
+	{
+		return;
+	}
+	Crosshair->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	for (UBorder* Part : CrosshairParts)
+	{
+		Part->SetBrushColor(bOnTarget ? CrosshairTargetColor : CrosshairColor);
+	}
 }
 
 void UBowFeature::StartFeature()
 {
-	GetFeatureSubsystem()->AddKeyHint(FText::FromString(TEXT("Click dreapta - Arc (dupa ce il cumperi)   T - Reincarca")));
+	GetFeatureSubsystem()->AddKeyHint(FText::FromString(TEXT("Arc: click dreapta - tinteste, click stanga - trage   T - Reincarca")));
 	if (FParse::Param(FCommandLine::Get(), TEXT("CowboySelfTest")))
 	{
 		GetWorld()->GetTimerManager().SetTimer(SelfTestTimer, FTimerDelegate::CreateUObject(this, &UBowFeature::RunSelfTest), 2.5f, false);
@@ -60,20 +109,28 @@ void UBowFeature::StartFeature()
 
 void UBowFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 {
+	SetAiming(false);
 	if (!InputContext)
 	{
 		InputContext = FCowboyInput::MakeContext(this, TEXT("IMC_Bow"));
-		FireAction = FCowboyInput::MakeAction(this, TEXT("IA_FireBow"));
+		AimAction = FCowboyInput::MakeAction(this, TEXT("IA_AimBow"));
 		ReloadAction = FCowboyInput::MakeAction(this, TEXT("IA_ReloadBow"));
-		FCowboyInput::MapKey(InputContext, FireAction, EKeys::RightMouseButton);
+		FCowboyInput::MapKey(InputContext, AimAction, EKeys::RightMouseButton);
 		FCowboyInput::MapKey(InputContext, ReloadAction, EKeys::T);
+
+		AimContext = FCowboyInput::MakeContext(this, TEXT("IMC_BowAim"));
+		ShootAction = FCowboyInput::MakeAction(this, TEXT("IA_ShootBow"));
+		ShootAction->bConsumeInput = true;
+		FCowboyInput::MapKey(AimContext, ShootAction, EKeys::LeftMouseButton);
 	}
 	FCowboyInput::AddContext(Controller, InputContext);
 	if (InputBoundTo.Get() != Controller)
 	{
 		if (UEnhancedInputComponent* Input = FCowboyInput::GetInputComponent(Controller))
 		{
-			Input->BindAction(FireAction, ETriggerEvent::Started, this, &UBowFeature::Fire);
+			Input->BindAction(AimAction, ETriggerEvent::Started, this, &UBowFeature::OnAimPressed);
+			Input->BindAction(AimAction, ETriggerEvent::Completed, this, &UBowFeature::OnAimReleased);
+			Input->BindAction(ShootAction, ETriggerEvent::Started, this, &UBowFeature::Fire);
 			Input->BindAction(ReloadAction, ETriggerEvent::Started, this, &UBowFeature::Reload);
 			InputBoundTo = Controller;
 		}
@@ -132,15 +189,140 @@ void UBowFeature::RefreshHud()
 		return;
 	}
 	Hud->SetVisibility(bHasBow ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-	Hud->SetAmmo(Loaded, MagazineSize, Reserve, bReloading);
+	Hud->SetAmmo(Loaded, MagazineSize, Reserve, bReloading, bAiming);
+}
+
+void UBowFeature::OnAimPressed()
+{
+	if (bAiming && bToggleAim)
+	{
+		SetAiming(false);
+		return;
+	}
+	UCowboyFeatureSubsystem* Subsystem = GetFeatureSubsystem();
+	if (Subsystem->IsMenuOpen() || !GetPlayerPawn())
+	{
+		return;
+	}
+	if (!bHasBow)
+	{
+		Subsystem->ShowMessage(FText::FromString(TEXT("Nu ai arc. Cumpara unul de la magazin (E langa negustor).")), 2.f);
+		return;
+	}
+	SetAiming(true);
+}
+
+void UBowFeature::OnAimReleased()
+{
+	if (!bToggleAim)
+	{
+		SetAiming(false);
+	}
+}
+
+void UBowFeature::SetAiming(bool bNewAiming)
+{
+	if (bNewAiming == bAiming)
+	{
+		return;
+	}
+	APlayerController* Controller = GetPlayerController();
+	if (bNewAiming)
+	{
+		ACharacter* Character = Cast<ACharacter>(GetPlayerPawn());
+		if (!Controller || !Character)
+		{
+			return;
+		}
+		bAiming = true;
+		AimPawn = Character;
+		bSavedUseControllerYaw = Character->bUseControllerRotationYaw;
+		Character->bUseControllerRotationYaw = true;
+		if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+		{
+			bSavedOrientToMovement = Movement->bOrientRotationToMovement;
+			Movement->bOrientRotationToMovement = false;
+		}
+		if (UCameraComponent* Camera = Character->FindComponentByClass<UCameraComponent>())
+		{
+			AimCamera = Camera;
+			SavedFieldOfView = Camera->FieldOfView;
+			Camera->SetFieldOfView(AimFieldOfView);
+		}
+		FCowboyInput::AddContext(Controller, AimContext, AimContextPriority);
+		GetWorld()->GetTimerManager().SetTimer(AimTimer, FTimerDelegate::CreateUObject(this, &UBowFeature::UpdateAim), AimUpdateInterval, true);
+		UpdateAim();
+	}
+	else
+	{
+		bAiming = false;
+		GetWorld()->GetTimerManager().ClearTimer(AimTimer);
+		FCowboyInput::RemoveContext(Controller, AimContext);
+		if (ACharacter* Character = Cast<ACharacter>(AimPawn.Get()))
+		{
+			Character->bUseControllerRotationYaw = bSavedUseControllerYaw;
+			if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+			{
+				Movement->bOrientRotationToMovement = bSavedOrientToMovement;
+			}
+		}
+		if (UCameraComponent* Camera = AimCamera.Get())
+		{
+			Camera->SetFieldOfView(SavedFieldOfView);
+		}
+		AimPawn = nullptr;
+		AimCamera = nullptr;
+		if (Hud)
+		{
+			Hud->SetCrosshair(false, false);
+		}
+	}
+	RefreshHud();
+}
+
+void UBowFeature::UpdateAim()
+{
+	if (!bAiming)
+	{
+		return;
+	}
+	if (!bHasBow || !GetPlayerPawn() || GetPlayerPawn() != AimPawn.Get() || GetFeatureSubsystem()->IsMenuOpen())
+	{
+		SetAiming(false);
+		return;
+	}
+	FHitResult Hit;
+	FVector Target;
+	const bool bHit = TraceFromCamera(Hit, Target);
+	const bool bOnTarget = bHit && Hit.GetActor() && Hit.GetActor()->IsA<APawn>();
+	if (Hud)
+	{
+		Hud->SetCrosshair(true, bOnTarget);
+	}
+}
+
+bool UBowFeature::TraceFromCamera(FHitResult& OutHit, FVector& OutTarget) const
+{
+	APlayerController* Controller = GetPlayerController();
+	APawn* Pawn = GetPlayerPawn();
+	if (!Controller || !Pawn)
+	{
+		return false;
+	}
+	FVector CameraLocation;
+	FRotator CameraRotation;
+	Controller->GetPlayerViewPoint(CameraLocation, CameraRotation);
+	const FVector TraceEnd = CameraLocation + CameraRotation.Vector() * AimTraceDistance;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CowboyBowAim), false, Pawn);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(OutHit, CameraLocation, TraceEnd, ECC_Visibility, Params);
+	OutTarget = bHit ? OutHit.ImpactPoint : TraceEnd;
+	return bHit;
 }
 
 void UBowFeature::Fire()
 {
 	UCowboyFeatureSubsystem* Subsystem = GetFeatureSubsystem();
-	APlayerController* Controller = GetPlayerController();
-	APawn* Pawn = GetPlayerPawn();
-	if (!Controller || !Pawn || Subsystem->IsMenuOpen())
+	if (!GetPlayerController() || !GetPlayerPawn() || Subsystem->IsMenuOpen())
 	{
 		return;
 	}
@@ -159,41 +341,43 @@ void UBowFeature::Fire()
 		return;
 	}
 
-	FVector CameraLocation;
-	FRotator CameraRotation;
-	Controller->GetPlayerViewPoint(CameraLocation, CameraRotation);
-	const FVector TraceEnd = CameraLocation + CameraRotation.Vector() * 8000.f;
 	FHitResult Hit;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(CowboyBowAim), false, Pawn);
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, CameraLocation, TraceEnd, ECC_Visibility, Params);
-	FireArrowAt(bHit ? Hit.ImpactPoint : TraceEnd);
+	FVector Target;
+	TraceFromCamera(Hit, Target);
+	FireArrowAt(Target);
 }
 
 AArrowProjectile* UBowFeature::FireArrowAt(const FVector& TargetPoint)
 {
 	APawn* Pawn = GetPlayerPawn();
-	if (!Pawn || Loaded <= 0)
+	UWorld* World = GetWorld();
+	if (!Pawn || !World || Loaded <= 0)
 	{
 		return nullptr;
 	}
 	const FVector Start = Pawn->GetActorLocation() + Pawn->GetActorForwardVector() * 50.f + FVector(0.f, 0.f, 45.f);
-	const FVector Direction = (TargetPoint - Start).GetSafeNormal();
+	UGameplayStatics::FSuggestProjectileVelocityParameters Aim(World, Start, TargetPoint, ArrowSpeed);
+	Aim.OverrideGravityZ = World->GetGravityZ() * AArrowProjectile::GravityScale;
+	Aim.TraceOption = ESuggestProjVelocityTraceOption::DoNotTrace;
+	FVector LaunchVelocity;
+	const bool bSolved = UGameplayStatics::SuggestProjectileVelocity(Aim, LaunchVelocity);
+	const FVector Direction = bSolved ? LaunchVelocity.GetSafeNormal() : (TargetPoint - Start).GetSafeNormal();
 
 	FActorSpawnParameters Params;
 	Params.Owner = Pawn;
 	Params.Instigator = Pawn;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AArrowProjectile* Arrow = GetWorld()->SpawnActor<AArrowProjectile>(Start, Direction.Rotation(), Params);
+	AArrowProjectile* Arrow = World->SpawnActor<AArrowProjectile>(Start, Direction.Rotation(), Params);
 	if (!Arrow)
 	{
 		return nullptr;
 	}
 	Arrow->Launch(Pawn, Direction, ArrowSpeed);
-	FCowboyWorld::PlaySound(GetWorld(), CowboyAssets::SoundWhoosh, Start, 0.8f);
+	FCowboyWorld::PlaySound(World, CowboyAssets::SoundWhoosh, Start, 0.8f);
 
 	--Loaded;
 	++ArrowsFired;
-	NextFireTime = GetWorld()->GetTimeSeconds() + FireCooldown;
+	NextFireTime = World->GetTimeSeconds() + FireCooldown;
 	RefreshHud();
 	return Arrow;
 }

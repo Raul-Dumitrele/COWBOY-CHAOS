@@ -15,7 +15,7 @@ ADynamiteProjectile::ADynamiteProjectile()
 	PrimaryActorTick.bCanEverTick = false;
 
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
-	Collision->InitSphereRadius(10.f);
+	Collision->InitSphereRadius(CollisionRadius);
 	Collision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetRootComponent(Collision);
@@ -27,30 +27,43 @@ ADynamiteProjectile::ADynamiteProjectile()
 	Stick->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
 
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
-	Movement->InitialSpeed = 1300.f;
-	Movement->MaxSpeed = 1300.f;
+	Movement->InitialSpeed = ThrowSpeed;
+	Movement->MaxSpeed = ThrowSpeed;
 	Movement->bShouldBounce = true;
 	Movement->Bounciness = 0.3f;
 	Movement->Friction = 0.6f;
 	Movement->bRotationFollowsVelocity = true;
 }
 
+bool ADynamiteProjectile::GetThrowLaunch(const APawn* Thrower, FVector& OutStart, FVector& OutVelocity)
+{
+	if (!Thrower)
+	{
+		return false;
+	}
+	FRotator Aim = Thrower->GetControlRotation();
+	Aim.Pitch = FRotator::NormalizeAxis(Aim.Pitch);
+	Aim.Pitch = FMath::Clamp(Aim.Pitch, -10.f, 45.f) + 15.f;
+	OutStart = Thrower->GetActorLocation() + Thrower->GetActorForwardVector() * 60.f + FVector(0.f, 0.f, 60.f);
+	OutVelocity = Aim.Vector() * ThrowSpeed;
+	return true;
+}
+
 ADynamiteProjectile* ADynamiteProjectile::Throw(APawn* Thrower)
 {
 	UWorld* World = Thrower ? Thrower->GetWorld() : nullptr;
-	if (!World)
+	FVector Start;
+	FVector Velocity;
+	if (!World || !GetThrowLaunch(Thrower, Start, Velocity))
 	{
 		return nullptr;
 	}
-	FRotator Aim = Thrower->GetControlRotation();
-	Aim.Pitch = FMath::Clamp(Aim.Pitch, -10.f, 45.f) + 15.f;
-	const FVector Start = Thrower->GetActorLocation() + Thrower->GetActorForwardVector() * 60.f + FVector(0.f, 0.f, 60.f);
 
 	FActorSpawnParameters Params;
 	Params.Instigator = Thrower;
 	Params.Owner = Thrower;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	return World->SpawnActor<ADynamiteProjectile>(Start, Aim, Params);
+	return World->SpawnActor<ADynamiteProjectile>(Start, Velocity.Rotation(), Params);
 }
 
 void ADynamiteProjectile::BeginPlay()

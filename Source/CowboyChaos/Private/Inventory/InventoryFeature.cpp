@@ -7,14 +7,32 @@
 #include "Inventory/InventoryMenuWidget.h"
 #include "Inventory/ItemPickup.h"
 #include "Items/CowboyItemTypes.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SceneComponent.h"
 #include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/GameplayStaticsTypes.h"
+#include "TimerManager.h"
 
 namespace
 {
+	constexpr float TrajectoryUpdateInterval = 0.03f;
+	constexpr float TrajectoryMaxSimTime = 3.f;
+	constexpr float TrajectorySimFrequency = 15.f;
+	constexpr float TrajectoryDotScale = 0.07f;
+	constexpr int32 BlastRingDotCount = 28;
+	constexpr float BlastRingDotScale = 0.12f;
+	constexpr float LandingMarkerScale = 0.25f;
+	const FLinearColor TrajectoryColor(1.f, 0.6f, 0.1f);
+	const FLinearColor BlastRingColor(1.f, 0.15f, 0.1f);
+
 	struct FPickupSpot
 	{
 		float X;
@@ -53,7 +71,7 @@ void UInventoryFeature::StartFeature()
 	UCowboyFeatureSubsystem* Subsystem = GetFeatureSubsystem();
 	Subsystem->AddKeyHint(FText::FromString(TEXT("I - Inventar")));
 	Subsystem->AddKeyHint(FText::FromString(TEXT("Q - Vindecare rapida")));
-	Subsystem->AddKeyHint(FText::FromString(TEXT("G - Arunca dinamita")));
+	Subsystem->AddKeyHint(FText::FromString(TEXT("G (tine apasat) - vezi traiectoria dinamitei, elibereaza - arunca")));
 }
 
 void UInventoryFeature::SpawnWorldPickups()
@@ -94,6 +112,7 @@ void UInventoryFeature::HandleEnemyDestroyed(AActor* DestroyedActor)
 
 void UInventoryFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Controller)
 {
+	StopDynamiteAim();
 	if (!Inventory)
 	{
 		Inventory = NewObject<UInventoryComponent>(Controller, TEXT("CowboyInventory"));
@@ -118,7 +137,8 @@ void UInventoryFeature::OnPlayerPawnReady(APawn* Pawn, APlayerController* Contro
 		{
 			Input->BindAction(ToggleAction, ETriggerEvent::Started, this, &UInventoryFeature::ToggleMenu);
 			Input->BindAction(QuickHealAction, ETriggerEvent::Started, this, &UInventoryFeature::QuickHeal);
-			Input->BindAction(DynamiteAction, ETriggerEvent::Started, this, &UInventoryFeature::ThrowDynamite);
+			Input->BindAction(DynamiteAction, ETriggerEvent::Started, this, &UInventoryFeature::BeginDynamiteAim);
+			Input->BindAction(DynamiteAction, ETriggerEvent::Completed, this, &UInventoryFeature::ReleaseDynamite);
 			InputBoundTo = Controller;
 		}
 	}
@@ -209,18 +229,149 @@ void UInventoryFeature::QuickHeal()
 	GetFeatureSubsystem()->ShowMessage(FText::FromString(TEXT("Nu ai bandaje sau tonic. Craftează-le cu C!")), 2.5f, FLinearColor(1.f, 0.6f, 0.4f));
 }
 
-void UInventoryFeature::ThrowDynamite()
+bool UInventoryFeature::CanThrowDynamite(bool bShowMessage)
 {
-	if (!Inventory || GetFeatureSubsystem()->IsMenuOpen())
+	if (!Inventory || !GetPlayerPawn() || GetFeatureSubsystem()->IsMenuOpen())
 	{
-		return;
+		return false;
 	}
 	if (Inventory->GetCount(CowboyItems::Dynamite) <= 0)
 	{
-		GetFeatureSubsystem()->ShowMessage(FText::FromString(TEXT("Nu ai dinamita. Craftează: 2x Praf de pusca + 1x Lemn")), 2.5f, FLinearColor(1.f, 0.6f, 0.4f));
+		if (bShowMessage)
+		{
+			GetFeatureSubsystem()->ShowMessage(FText::FromString(TEXT("Nu ai dinamita. Craftează: 2x Praf de pusca + 1x Lemn")), 2.5f, FLinearColor(1.f, 0.6f, 0.4f));
+		}
+		return false;
+	}
+	return true;
+}
+
+void UInventoryFeature::BeginDynamiteAim()
+{
+	if (bAimingDynamite || !CanThrowDynamite(true))
+	{
 		return;
 	}
-	UseItem(CowboyItems::Dynamite);
+	EnsureTrajectoryPreview();
+	if (!TrajectoryPreview)
+	{
+		UseItem(CowboyItems::Dynamite);
+		return;
+	}
+	bAimingDynamite = true;
+	TrajectoryPreview->SetActorHiddenInGame(false);
+	GetWorld()->GetTimerManager().SetTimer(TrajectoryTimer, FTimerDelegate::CreateUObject(this, &UInventoryFeature::UpdateDynamiteTrajectory),
+		TrajectoryUpdateInterval, true);
+	UpdateDynamiteTrajectory();
+}
+
+void UInventoryFeature::ReleaseDynamite()
+{
+	if (!bAimingDynamite)
+	{
+		return;
+	}
+	StopDynamiteAim();
+	if (CanThrowDynamite(false))
+	{
+		UseItem(CowboyItems::Dynamite);
+	}
+}
+
+void UInventoryFeature::StopDynamiteAim()
+{
+	bAimingDynamite = false;
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(TrajectoryTimer);
+	}
+	if (IsValid(TrajectoryPreview))
+	{
+		TrajectoryPreview->SetActorHiddenInGame(true);
+	}
+}
+
+void UInventoryFeature::EnsureTrajectoryPreview()
+{
+	UWorld* World = GetWorld();
+	if (!World || (IsValid(TrajectoryPreview) && TrajectoryPreview->GetWorld() == World))
+	{
+		return;
+	}
+	TrajectoryPreview = nullptr;
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Preview = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Params);
+	if (!Preview)
+	{
+		return;
+	}
+	USceneComponent* Root = NewObject<USceneComponent>(Preview, TEXT("Root"));
+	Root->SetMobility(EComponentMobility::Movable);
+	Preview->SetRootComponent(Root);
+	Root->RegisterComponent();
+
+	UStaticMesh* SphereMesh = FCowboyWorld::Load<UStaticMesh>(CowboyAssets::Sphere);
+	auto MakeDots = [Preview, Root, SphereMesh](const TCHAR* Name, const FLinearColor& Color)
+	{
+		UInstancedStaticMeshComponent* Dots = NewObject<UInstancedStaticMeshComponent>(Preview, Name);
+		Dots->SetMobility(EComponentMobility::Movable);
+		Dots->SetupAttachment(Root);
+		Dots->SetStaticMesh(SphereMesh);
+		Dots->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Dots->SetCastShadow(false);
+		Dots->RegisterComponent();
+		FCowboyWorld::Tint(Dots, Color);
+		return Dots;
+	};
+	TrajectoryDots = MakeDots(TEXT("TrajectoryDots"), TrajectoryColor);
+	BlastRingDots = MakeDots(TEXT("BlastRingDots"), BlastRingColor);
+	Preview->SetActorHiddenInGame(true);
+	TrajectoryPreview = Preview;
+}
+
+void UInventoryFeature::UpdateDynamiteTrajectory()
+{
+	APawn* Pawn = GetPlayerPawn();
+	FVector Start;
+	FVector Velocity;
+	if (!bAimingDynamite || !IsValid(TrajectoryPreview) || !TrajectoryDots || !BlastRingDots || !CanThrowDynamite(false)
+		|| !ADynamiteProjectile::GetThrowLaunch(Pawn, Start, Velocity))
+	{
+		StopDynamiteAim();
+		return;
+	}
+
+	FPredictProjectilePathParams Params(ADynamiteProjectile::CollisionRadius, Start, Velocity, TrajectoryMaxSimTime);
+	Params.bTraceWithCollision = true;
+	Params.bTraceWithChannel = false;
+	Params.ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+	Params.ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic));
+	Params.ActorsToIgnore.Add(Pawn);
+	Params.ActorsToIgnore.Add(TrajectoryPreview);
+	Params.SimFrequency = TrajectorySimFrequency;
+	FPredictProjectilePathResult Result;
+	const bool bHit = UGameplayStatics::PredictProjectilePath(GetWorld(), Params, Result);
+
+	TrajectoryDots->ClearInstances();
+	for (const FPredictProjectilePathPointData& Point : Result.PathData)
+	{
+		TrajectoryDots->AddInstance(FTransform(FRotator::ZeroRotator, Point.Location, FVector(TrajectoryDotScale)), true);
+	}
+
+	BlastRingDots->ClearInstances();
+	if (bHit)
+	{
+		const float BlastRadius = GetDefault<ADynamiteProjectile>()->Radius;
+		const FVector Center = Result.HitResult.ImpactPoint + FVector(0.f, 0.f, 5.f);
+		for (int32 Index = 0; Index < BlastRingDotCount; ++Index)
+		{
+			const float Angle = 2.f * PI * Index / BlastRingDotCount;
+			const FVector Offset(FMath::Cos(Angle) * BlastRadius, FMath::Sin(Angle) * BlastRadius, 0.f);
+			BlastRingDots->AddInstance(FTransform(FRotator::ZeroRotator, Center + Offset, FVector(BlastRingDotScale)), true);
+		}
+		BlastRingDots->AddInstance(FTransform(FRotator::ZeroRotator, Center, FVector(LandingMarkerScale)), true);
+	}
 }
 
 void UInventoryFeature::AppendSelfTestReport(TArray<FString>& OutLines) const

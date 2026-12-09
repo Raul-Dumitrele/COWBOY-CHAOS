@@ -7,6 +7,8 @@
 
 class ACowboyNPC;
 class AArrowProjectile;
+class UBorder;
+class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
 class UStaticMeshComponent;
@@ -18,7 +20,9 @@ class COWBOYCHAOS_API UBowHudWidget : public UCowboyWidget
 	GENERATED_BODY()
 
 public:
-	void SetAmmo(int32 Loaded, int32 MagazineSize, int32 Reserve, bool bReloading);
+	void SetAmmo(int32 Loaded, int32 MagazineSize, int32 Reserve, bool bReloading, bool bAiming);
+
+	void SetCrosshair(bool bVisible, bool bOnTarget);
 
 protected:
 	virtual void BuildWidgetTree() override;
@@ -29,6 +33,12 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> StatusText;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UWidget> Crosshair;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UBorder>> CrosshairParts;
 };
 
 UCLASS()
@@ -54,7 +64,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Arc")
 	float ReloadSeconds = 1.2f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Arc")
+	bool bToggleAim = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Arc")
+	float AimFieldOfView = 65.f;
+
 	bool HasBow() const { return bHasBow; }
+
+	bool IsAiming() const { return bAiming; }
 
 	void GiveBow();
 
@@ -66,6 +84,11 @@ public:
 	AArrowProjectile* FireArrowAt(const FVector& TargetPoint);
 
 private:
+	void OnAimPressed();
+	void OnAimReleased();
+	void SetAiming(bool bNewAiming);
+	void UpdateAim();
+	bool TraceFromCamera(FHitResult& OutHit, FVector& OutTarget) const;
 	void FinishReload();
 	void AttachBowToPlayer();
 	void RefreshHud();
@@ -78,7 +101,13 @@ private:
 	TObjectPtr<UInputMappingContext> InputContext;
 
 	UPROPERTY()
-	TObjectPtr<UInputAction> FireAction;
+	TObjectPtr<UInputMappingContext> AimContext;
+
+	UPROPERTY()
+	TObjectPtr<UInputAction> AimAction;
+
+	UPROPERTY()
+	TObjectPtr<UInputAction> ShootAction;
 
 	UPROPERTY()
 	TObjectPtr<UInputAction> ReloadAction;
@@ -87,11 +116,18 @@ private:
 	TObjectPtr<UStaticMeshComponent> BowMesh;
 
 	TWeakObjectPtr<APlayerController> InputBoundTo;
+	TWeakObjectPtr<APawn> AimPawn;
+	TWeakObjectPtr<UCameraComponent> AimCamera;
 	FTimerHandle ReloadTimer;
+	FTimerHandle AimTimer;
 	FTimerHandle SelfTestTimer;
 
 	bool bHasBow = false;
 	bool bReloading = false;
+	bool bAiming = false;
+	bool bSavedUseControllerYaw = false;
+	bool bSavedOrientToMovement = true;
+	float SavedFieldOfView = 90.f;
 	int32 Loaded = 0;
 	int32 Reserve = 0;
 	float NextFireTime = 0.f;

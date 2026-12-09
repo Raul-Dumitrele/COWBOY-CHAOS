@@ -20,5 +20,7 @@ struct COWBOYCHAOS_API FCowboyInput
 
 	static bool AddContext(const APlayerController* Controller, const UInputMappingContext* Context, int32 Priority = 1);
 
+	static void RemoveContext(const APlayerController* Controller, const UInputMappingContext* Context);
+
 	static UEnhancedInputComponent* GetInputComponent(const APlayerController* Controller);
 };

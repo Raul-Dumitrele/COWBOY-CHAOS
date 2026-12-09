@@ -163,7 +163,7 @@ FText UShopFeature::GetOfferDescription(EShopOffer Offer)
 {
 	switch (Offer)
 	{
-	case EShopOffer::Bow:            return FText::FromString(TEXT("Arma noua: click dreapta trage sageti (40 damage). Vine cu 18 sageti."));
+	case EShopOffer::Bow:            return FText::FromString(TEXT("Arma noua: click dreapta tinteste, click stanga trage (40 damage). Vine cu 18 sageti."));
 	case EShopOffer::Arrows:         return FText::FromString(TEXT("Sageti de rezerva pentru arc. T reincarca."));
 	case EShopOffer::StaminaUpgrade: return FText::FromString(TEXT("Alergi mai mult cu Shift inainte sa obosesti."));
 	case EShopOffer::Healing:        return FText::FromString(TEXT("Te vindeca pe loc."));

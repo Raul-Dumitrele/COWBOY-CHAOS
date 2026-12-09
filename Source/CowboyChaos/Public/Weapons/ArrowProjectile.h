@@ -16,6 +16,8 @@ class COWBOYCHAOS_API AArrowProjectile : public AActor
 public:
 	AArrowProjectile();
 
+	static constexpr float GravityScale = 0.25f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cowboy|Arc")
 	float Damage = 40.f;
 

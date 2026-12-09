@@ -45,6 +45,16 @@ bool FCowboyInput::AddContext(const APlayerController* Controller, const UInputM
 	return true;
 }
 
+void FCowboyInput::RemoveContext(const APlayerController* Controller, const UInputMappingContext* Context)
+{
+	const ULocalPlayer* LocalPlayer = Controller ? Controller->GetLocalPlayer() : nullptr;
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer);
+	if (Subsystem && Context && Subsystem->HasMappingContext(Context))
+	{
+		Subsystem->RemoveMappingContext(Context);
+	}
+}
+
 UEnhancedInputComponent* FCowboyInput::GetInputComponent(const APlayerController* Controller)
 {
 	return Controller ? Cast<UEnhancedInputComponent>(Controller->InputComponent) : nullptr;
